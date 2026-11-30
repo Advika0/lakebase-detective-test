@@ -5,7 +5,6 @@ queries: players do all investigation in the Lakebase UI. The app only READS
 their progress from Lakebase (lumen_engine.state) and reveals clues as they
 solve each stage.
 """
-import hashlib
 import os
 
 import psycopg
@@ -14,7 +13,6 @@ from flask import Flask, jsonify, request, send_from_directory
 HERE = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__, static_folder=os.path.join(HERE, "static"), static_url_path="/static")
 MANUAL = {}   # connection details typed into the setup screen (in memory; reset on restart)
-SECRET = "vantorix-echo7"
 
 
 # ----------------------------------------------------------------- connection
@@ -84,11 +82,6 @@ GRANT USAGE ON SCHEMA lumen, lumen_engine TO "{cid}";
 GRANT SELECT ON ALL TABLES IN SCHEMA lumen, lumen_engine TO "{cid}";"""
 
 
-def proof_code(username, culprit, contaminated):
-    code = "LB-" + hashlib.md5(f"{username.lower()}|{culprit}|{SECRET}".encode()).hexdigest()[:6].upper()
-    return code + ("-C" if contaminated else "")
-
-
 def iso(t):
     return t.isoformat() if t else None
 
@@ -141,7 +134,9 @@ def api_state():
                 reveal.update(culprit_id=culprit, herring_id=herring, motive=[{"text": r[0], "at": r[1].strftime("%H:%M"), "who": r[2]} for r in rows])
             if closed:
                 cur.execute("SELECT name FROM lumen.employees WHERE employee_id = %s", (culprit,))
-                reveal.update(badge_event=badge_key, culprit_name=cur.fetchone()[0], proof=proof_code(username, culprit, contam))
+                name = cur.fetchone()[0]
+                cur.execute("SELECT lumen.proof()")   # the proof code is only ever computed inside Lakebase
+                reveal.update(badge_event=badge_key, culprit_name=name, proof=cur.fetchone()[0])
             out["reveal"] = reveal
     finally:
         conn.close()

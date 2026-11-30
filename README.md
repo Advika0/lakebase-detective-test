@@ -30,7 +30,12 @@ All companies, people and data are fictional.
    - wait 1 minute, then `SELECT lumen.open_case();`
 3. **Read the case briefing**, then follow the missions in the case folder.
 
-Tips: keep Detective HQ and Lakebase open in two browser tabs. Stuck? Use the hint buttons, or run `SELECT lumen.hint();`.
+Tips:
+- Keep Detective HQ and Lakebase open in two browser tabs.
+- **Write the SQL yourself.** Each step tells you which table and column to use. You can reveal the code for only **3 queries** in the whole case.
+- Clear the SQL Editor before each new query. Submit answers on the **production** branch.
+- Stuck? Use the hint buttons, or run `SELECT lumen.hint();`.
+- 🧠 This case is for your learning: crack it yourself, without AI assistants.
 
 ## Files
 

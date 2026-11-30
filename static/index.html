@@ -94,6 +94,17 @@ button{font-family:inherit}
 .copy{background:var(--gold2);color:#1A1A1A;border:none;border-radius:5px;padding:5px 9px;font-weight:800;font-size:11px;cursor:pointer}
 .warn{background:#FDECEC;border-left:4px solid var(--red);padding:8px 10px;border-radius:4px;font-size:12.5px;margin-top:6px;color:#5B1A1A}
 .timebox{background:#EEF2FF;border:1px solid #C7D2FE;border-radius:6px;padding:8px 10px;margin-top:6px;font-size:13px}
+.reveal{margin-top:6px;background:#fff;border:1px dashed #A88445;color:#5A4520;border-radius:7px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.reveal:hover{border-style:solid}
+.reveal.none{cursor:default;border-color:#D9CFBC;color:#9A9384;font-weight:500}
+.ingr{display:block;margin-top:4px;font-size:12px;color:#6B5A3E}
+.ingr code{font-family:"SF Mono",Menlo,monospace;font-size:11.5px;background:#F1EBDD;padding:1px 5px;border-radius:4px}
+.cap{font-size:11.5px;color:#6B5A3E;margin-top:3px}
+.prodnote{font-size:11.5px;color:#8A2A2A;margin-top:3px;font-weight:700}
+.docs{margin-top:12px;padding-top:10px;border-top:1px dashed #E1D7C2;font-size:12.5px}
+.docs a{color:#1D4ED8;text-decoration:none;font-weight:600;margin-right:10px;white-space:nowrap}
+.revcount{font-size:11.5px;color:#6B5A3E;background:#F3E8CC;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.noai{background:#EEF3FA;border:1px solid #C9D6EA;border-radius:6px;padding:10px 12px;font-size:14px;margin:10px 0;font-family:-apple-system,sans-serif;line-height:1.5}
 .hints{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .hint{background:#fff;border:1px solid #CDBF9F;color:#5A4520;border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer}
 .hintbox{display:none;margin-top:8px;background:#FFF6D8;border-left:3px solid var(--gold);border-radius:4px;padding:8px 10px;font-size:12.5px;color:#3A2E05;white-space:pre-wrap}
@@ -184,11 +195,28 @@ function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");cle
 function copyText(t){const ok=()=>toast("📋 Copied! Paste it into the Lakebase SQL Editor (Cmd+V)");
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
   function fb(){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("Please copy it manually")}a.remove()}}
-function codeBox(q){return `<div class="code"><code>${esc(q)}</code><button class="copy" data-c="${encodeURIComponent(q)}">Copy</button></div>`}
+function codeBox(q,cap=true){return `<div class="code"><code>${esc(q)}</code><button class="copy" data-c="${encodeURIComponent(q)}">Copy</button></div>${cap?`<div class="cap">↳ Clear the Lakebase SQL Editor, paste it there and click Run.</div>`:""}`}
 function wireCopy(root){root.querySelectorAll(".copy[data-c]").forEach(b=>b.onclick=e=>{e.stopPropagation();copyText(decodeURIComponent(b.dataset.c))})}
 function localTime(isoStr,withSec=true){if(!isoStr)return"";const d=new Date(isoStr);return d.toLocaleString([], {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",second:withSec?"2-digit":undefined,timeZoneName:"short"})}
 function badgeHTML(id,extra=""){const p=PEOPLE[id];return `<div class="it badge"><div class="strap"></div><div class="clip"></div><div class="hd">VANTORIX <span>AI</span></div><div class="pp" style="background:linear-gradient(160deg,${p[3]},#151820)">${p[2]}</div><div class="nm">${p[0].toUpperCase()}</div><div class="rl">${p[1]}</div><div class="id">ID ${id}</div><div class="bar"></div>${extra}</div>`}
 function lbLink(){return S&&S.host?S.host:"#"}
+
+/* ================== CODE REVEALS (limited) ================== */
+const REVEAL_LIMIT=3;   // 10 learning queries in the case, players may reveal 3 (about 30%)
+const revKey=()=>"lbf_rev_"+((S&&S.username)||"").toLowerCase();
+const revealed=()=>{try{return JSON.parse(localStorage.getItem(revKey())||"[]")}catch(e){return[]}};
+const revLeft=()=>Math.max(0,REVEAL_LIMIT-revealed().length);
+function revealBox(id,q){const r=revealed();if(r.includes(id))return codeBox(q);
+  if(revLeft()===0)return `<div class="reveal none">🔒 No code reveals left. Write it yourself, detective! 💪</div>`;
+  return `<button class="reveal" data-rid="${id}">🔒 Show me the code (uses 1 of your ${revLeft()} reveals)</button>`}
+function wireReveal(root){root.querySelectorAll(".reveal[data-rid]").forEach(b=>b.onclick=()=>{
+  if(!confirm("Reveal this query? You have "+revLeft()+" reveal(s) left for the whole case. Try writing it yourself first!"))return;
+  const r=revealed();r.push(b.dataset.rid);localStorage.setItem(revKey(),JSON.stringify(r));renderedKey="";render()})}
+const DOCS={editor:["SQL Editor","https://docs.databricks.com/aws/en/oltp/projects/sql-editor"],pitr:["Point-in-time branching","https://docs.databricks.com/aws/en/oltp/projects/point-in-time-branching"],
+ branches:["Branches","https://docs.databricks.com/aws/en/oltp/projects/branches"],manage:["Manage branches","https://docs.databricks.com/aws/en/oltp/projects/manage-branches"],
+ ext:["Postgres extensions (pgvector)","https://docs.databricks.com/aws/en/oltp/projects/extensions"],overview:["What is Lakebase?","https://docs.databricks.com/aws/en/oltp/projects"]};
+const docLinks=keys=>`<div class="docs">📘 <b>Learn more:</b> ${keys.map(k=>`<a href="${DOCS[k][1]}" target="_blank">${DOCS[k][0]} ↗</a>`).join("")}</div>`;
+const NOAI=`<div class="noai">🧠 <b>This case is for YOUR learning.</b> Crack it yourself, without AI assistants. Getting stuck and figuring it out is exactly how you learn Lakebase. Hints are there when you need them.</div>`;
 
 /* ================== SETUP SCREEN ================== */
 async function poll(){
@@ -210,7 +238,7 @@ function renderSetup(){
   let wait="";if(S.phase==="open_case"&&S.generated_at){const left=Math.max(0,60-Math.floor((Date.now()-new Date(S.generated_at))/1000));wait=left>0?`<b style="color:#1D4ED8">⏳ ${left}s</b> until the night is ready...`:`<b style="color:#2F8A4F">Ready!</b> Run this now:`}
   const uname=localStorage.getItem("lbf_user")||"";
   $("setupPage").innerHTML=`<div class="kick">GET READY · ABOUT 5 MINUTES</div><h2>Set up your case</h2>
-  <p style="font-size:14.5px">Detective HQ shows your evidence board. The investigation itself happens in <b>Lakebase</b>. Follow these steps once. <a href="${lbLink()}" target="_blank" class="golb" style="margin-left:6px">🐘 Open your workspace ↗</a></p>
+  <p style="font-size:14.5px">Detective HQ shows your evidence board. The investigation itself happens in <b>Lakebase</b>. Follow these steps once. Everything you copy here goes into the <b>Lakebase SQL Editor</b>: clear the editor first, paste, then click <b>Run</b>. <a href="${lbLink()}" target="_blank" class="golb" style="margin-left:6px">🐘 Open your workspace ↗</a></p>${NOAI}
   <div class="setupstep ok"><div class="dot">✓</div><div><b>Detective HQ is running</b><div class="d">You launched the app. Nice!</div></div></div>
   <div class="setupstep ${st(0)}"><div class="dot">${dot(0,1)}</div><div style="flex:1"><b>Connect to your Lakebase</b><div class="d">${cur>0?"Connected to "+esc(S.db_host||"")+" ("+esc(S.found_via||"")+")":`In Lakebase, open your project → <b>Connect</b> → <b>Parameters only</b> → copy <b>PGHOST</b>. Then your branch's <b>Computes</b> tab → <b>Get ID</b> → <b>Copy resource name</b>.
      <input id="fHost" placeholder="Host, e.g. ep-xxxx.database....databricks.com"><input id="fEp" placeholder="Endpoint, e.g. projects/.../branches/.../endpoints/..."><div style="margin-top:8px"><button class="golb" onclick="saveConn()">Connect</button></div>`}</div>${cur===0&&S.error?`<div class="err">${esc(S.error)}</div>`:""}</div></div>
@@ -229,17 +257,17 @@ async function copySetup(){const t=await (await fetch("/setup.sql")).text();copy
 function storyHTML(){return `<div class="kick">THE STORY</div><h2>The Launch Night Leak</h2><div class="stampy">URGENT · 06:15 AM</div>
  <p><b>Vantorix AI</b>, a fast-growing AI startup, is hours away from its biggest moment: the <b>9:00 AM keynote</b> launching its new model, <b>ECHO-7</b>.</p>
  <p>At <b>3:12 AM</b>, the model's secret training data, "<b>the Crown Jewels</b>", appeared on a public forum for anyone to download. The launch is ruined. The leak came from <b>inside</b>, and whoever did it has wiped their tracks.</p>
- <p><b>You are the incident investigator.</b> Find out <b>what</b> leaked, <b>who</b> did it, and <b>prove it</b>. Everything that happened that night is stored in the company's <b>Lakebase database</b>. Someone deleted part of it. But Lakebase remembers.</p>`}
+ <p><b>You are the incident investigator.</b> Find out <b>what</b> leaked, <b>who</b> did it, and <b>prove it</b>. Everything that happened that night is stored in the company's <b>Lakebase database</b>. Someone deleted part of it. But Lakebase remembers.</p>${NOAI}`}
 function castHTML(){return `<div class="kick">THE PEOPLE</div><h2>Who's who</h2><p style="font-size:14.5px">Six people were connected to the launch night. Each gave a statement. At least one is lying.</p>
  <div class="cast"><div class="castc lead"><div class="pp" style="background:#1E2A3C">🛡️</div><div><b>Jordan Vale · your partner</b><div class="r">CHIEF SECURITY OFFICER</div><div class="q">"You dig through the data in Lakebase. I'll pin everything you find to the board."</div></div></div>
  ${SUSPECTS.map(id=>{const p=PEOPLE[id];return `<div class="castc"><div class="pp" style="background:linear-gradient(160deg,${p[3]},#151820)">${p[2]}</div><div><b>${p[0]}</b><div class="r">${p[1].toUpperCase()} · ${id}</div><div class="q">"${p[4]}"</div></div></div>`}).join("")}</div>`}
 function evidHTML(){return `<div class="kick">WHERE THE EVIDENCE LIVES</div><h2>Your evidence, in Lakebase</h2>
- <p style="font-size:14.5px">All records are in your <b>Lakebase</b> project: database <code>databricks_postgres</code>, schema (folder) <code>lumen</code>. Open them in the <b>Lakebase SQL Editor</b>. Click <b>Copy</b> to grab a query that shows what's inside.</p>
- <table class="etable"><tr><th>TABLE</th><th>WHAT'S INSIDE</th><th>HELPS YOU FIND</th><th></th></tr>
- ${EVID.map(([t,w,h])=>`<tr><td><code>lumen.${t}</code></td><td>${w}</td><td>${h}</td><td><button class="copy" data-c="${encodeURIComponent(`SELECT * FROM lumen.${t} LIMIT 50;`)}">Copy</button></td></tr>`).join("")}</table>`}
+ <p style="font-size:14.5px">All records are in your <b>Lakebase</b> project: database <code>databricks_postgres</code>, schema (folder) <code>lumen</code>. You explore them by writing SQL in the <b>Lakebase SQL Editor</b>. To look inside any table, write: <code>SELECT * FROM lumen.table_name;</code></p>
+ <table class="etable"><tr><th>TABLE</th><th>WHAT'S INSIDE</th><th>HELPS YOU FIND</th></tr>
+ ${EVID.map(([t,w,h])=>`<tr><td><code>lumen.${t}</code></td><td>${w}</td><td>${h}</td></tr>`).join("")}</table>${docLinks(["overview","editor"])}`}
 function howHTML(){return `<div class="kick">HOW TO PLAY</div><h2>Two tabs, one case</h2>
  <div class="hw"><div class="hwbox a"><b>🕵️ Detective HQ (this tab)</b>The story, your mission, riddles and hints. The evidence board fills up as you solve each stage.</div><div class="arr">⇄</div><div class="hwbox b"><b>🐘 Lakebase (another tab)</b>Where the real detective work happens: run queries in the SQL Editor, and rewind time with Branches.</div></div>
- <ol class="steps"><li>Read your mission in the <b>case folder</b> on the right.</li><li>Click <b>Copy</b> next to a query and paste it into the Lakebase <b>SQL Editor</b>.</li><li>When you know an answer, submit it <b>in Lakebase</b> with <code>lumen.solve(...)</code>.</li><li>Come back here: new evidence appears on the board.</li><li>Stuck? Use the hint buttons: a nudge first, then a bigger hint, then the answer.</li></ol>
+ <ol class="steps"><li>Read your mission in the <b>case folder</b> on the right.</li><li>Write your own SQL in the Lakebase <b>SQL Editor</b>. The 🧩 ingredients tell you which table and column to use. Clear the editor before each new query.</li><li>Really stuck? You can reveal the code for up to <b>3 queries</b> in the whole case. Use them wisely!</li><li>When you know an answer, submit it <b>in Lakebase, on the production branch</b>, with <code>lumen.solve(...)</code>.</li><li>Come back here: new evidence appears on the board.</li><li>Stuck? Use the hint buttons: a nudge first, then a bigger hint. The game never just gives you the answer.</li></ol>
  <p style="font-size:14px;margin-top:10px">Each stage comes with a <b>riddle</b> posted on the Databricks Community. It tells you which Lakebase power you'll need next.</p>`}
 const SLIDES=[storyHTML,castHTML,evidHTML,howHTML];
 function showSlide(){const d=$("dpage");d.innerHTML=SLIDES[si]();d.scrollTop=0;wireCopy(d);$("dots").innerHTML=SLIDES.map((_,i)=>`<i class="${i===si?"on":""}"></i>`).join("");
@@ -251,30 +279,35 @@ function openBrief(){si=0;$("brief").classList.remove("off");showSlide()}
 function mission(){
   const R=S.reveal||{};
   if(S.closed)return{closed:true};
-  if(S.stage===1)return{title:"Stage 1 · The Leak",riddle:"\"A launch at nine, a leak at three. Find the file that ran away free.\"",steps:[
-    {t:"Open Lakebase → <b>SQL Editor</b> (branch <b>production</b>). Read the night's alerts:",code:"SELECT * FROM lumen.security_alerts ORDER BY alert_time;"},
-    {t:"The 03:12 alert describes the leaked file. Compare it with the company's data assets:",code:"SELECT * FROM lumen.data_assets;"},
-    {t:"Curious who touched it? Check the access log for that asset:",code:"SELECT * FROM lumen.access_log WHERE asset_id = 'A-..' ORDER BY event_time;"},
-    {t:"Report the leaked asset's <b>name</b> in Lakebase:",code:"SELECT lumen.solve(1, 'asset_name');"}],
-    hints:["The alert gives a size AND a fingerprint. Two assets have a similar size, but only one has the same fingerprint.","SELECT * FROM lumen.data_assets WHERE fingerprint = '9f3a7c21';","The leaked file is crown_jewels_v7:\nSELECT lumen.solve(1, 'crown_jewels_v7');"]};
-  if(S.stage===2)return{title:"Stage 2 · The Gap",riddle:"\"What's deleted isn't gone forever. Find the moment before, and branch to remember.\"",steps:[
-    {t:"Look at the access log around the download. Notice the missing time, and the log IDs that skip:",code:"SELECT * FROM lumen.access_log WHERE event_time BETWEEN '2027-04-21 02:45' AND '2027-04-21 03:10' ORDER BY event_time;"},
+  const PROD="⚠️ Answers only count on the production branch.";
+  if(S.stage===1)return{title:"Stage 1 · The Leak",riddle:"\"A launch at nine, a leak at three. Find the file that ran away free.\"",docs:["editor"],steps:[
+    {t:"Open the <b>Lakebase SQL Editor</b> (branch <b>production</b>). Read every security alert from that night, oldest first.",ing:"Table <code>lumen.security_alerts</code> · sort by <code>alert_time</code>",rid:"s1a",q:"SELECT * FROM lumen.security_alerts ORDER BY alert_time;"},
+    {t:"The 03:12 alert describes the leaked file. Find the data asset with the <b>same fingerprint</b>.",ing:"Table <code>lumen.data_assets</code> · column <code>fingerprint</code>",rid:"s1b",q:"SELECT * FROM lumen.data_assets WHERE fingerprint = '9f3a7c21';"},
+    {t:"Optional: who touched that asset? Check the access log for it.",ing:"Table <code>lumen.access_log</code> · column <code>asset_id</code>",rid:"s1c",q:"SELECT * FROM lumen.access_log WHERE asset_id = 'A-06' ORDER BY event_time;"},
+    {t:"Submit the leaked asset's <b>name</b> (not its ID):",cmd:"SELECT lumen.solve(1, 'asset_name');",prod:true}],
+    hints:["Two assets have almost the same size. Only one has the same fingerprint as the 03:12 alert.","Find the data_assets row whose fingerprint matches the alert, and submit its name, not its asset ID."]};
+  if(S.stage===2)return{title:"Stage 2 · The Gap",riddle:"\"What's deleted isn't gone forever. Find the moment before, and branch to remember.\"",docs:["pitr","branches"],steps:[
+    {t:"Look at the access log between 02:45 and 03:10. Notice the missing time, and the log IDs that skip.",ing:"Table <code>lumen.access_log</code> · column <code>event_time</code> · the night is <code>2027-04-21</code> · try <code>BETWEEN</code>",rid:"s2a",q:"SELECT * FROM lumen.access_log\nWHERE event_time BETWEEN '2027-04-21 02:45' AND '2027-04-21 03:10'\nORDER BY event_time;"},
     {t:`In Lakebase: <b>Branches → Create branch</b> → name it <code>before-the-cleanup</code> → <b>Past point in time</b>. Choose a time in this window (shown in your time zone):<div class="timebox">🕐 After <b>${localTime(S.generated_at)}</b><br>🕐 Before <b>${localTime(S.started_at)}</b></div>`},
-    {t:"Switch the SQL Editor to your new branch and run the step 1 query again. The deleted rows are back. Which <b>device</b> was used?"},
-    {t:"Switch back to <b>production</b> and report the device:",code:"SELECT lumen.solve(2, 'DEV-LT-..');"}],
-    hints:["Deleted rows still exist in the past. A branch from before the deletion can see them.","If the rows are still missing on your branch, your chosen time was too late. If you get 'schema lumen does not exist', it was too early.","Look for a device_id starting with DEV-LT- on the restored rows. Nia's own laptop is DEV-LT-06, and it isn't that one."]};
-  if(S.stage===3)return{title:"Stage 3 · The Whispers",riddle:"\"Words can hide, but meaning won't. Search for what they mean, not what they wrote.\"",steps:[
-    {t:`The spare laptop <b>${esc(R.spare_device||"")}</b> belongs to nobody. Who had a reason? Search 400 chat messages <b>by meaning</b>:`,code:"SELECT * FROM lumen.search_messages('money for data');"},
-    {t:"Try your own words too: <i>secret deal</i>, <i>delete the logs</i>, <i>new job offer</i>... Messages appear even when they use different words."},
-    {t:"Under the hood, this is <b>pgvector</b> meaning search in Lakebase:",code:"SELECT msg_id, sender_id, message\nFROM lumen.chat_messages\nORDER BY embedding <=> lumen.meaning_vector('paid for the data')\nLIMIT 5;"},
-    {t:"Report the <b>employee ID</b> of the person who was paid:",code:"SELECT lumen.solve(3, 'E-....');"}],
-    hints:["Look at who wrote the closest matches, and to whom. A job offer is not a crime.","Messages sent to an EXTERNAL contact are very interesting.","Join with lumen.employees if you need the employee ID: SELECT * FROM lumen.employees;"]};
-  return{title:"Stage 4 · The Theory",riddle:"\"Test your theory, but keep the scene clean. Make a copy where mistakes can't be seen.\"",steps:[
+    {t:"Switch the SQL Editor to your new branch and run your step 1 query again. The deleted rows are back. Which <b>device</b> was used?"},
+    {t:"Optional: whose password was reset that night, and how?",ing:"Table <code>lumen.accounts</code> · column <code>last_password_reset</code>",rid:"s2b",q:"SELECT * FROM lumen.accounts ORDER BY last_password_reset DESC NULLS LAST;"},
+    {t:"Optional: who does that device belong to?",ing:"Table <code>lumen.devices</code> · column <code>device_id</code>",rid:"s2c",q:"SELECT * FROM lumen.devices WHERE device_id = 'DEV-LT-..';"},
+    {t:"Switch back to <b>production</b> and submit the device:",cmd:"SELECT lumen.solve(2, 'DEV-LT-..');",prod:true}],
+    hints:["Deleted rows still exist in the past. A branch from before the deletion can still see them.","Rows still missing on your branch? Your time was too late. 'schema lumen does not exist'? Too early. The device starts with DEV-LT- and is not Nia's own laptop (DEV-LT-06)."]};
+  if(S.stage===3)return{title:"Stage 3 · The Whispers",riddle:"\"Words can hide, but meaning won't. Search for what they mean, not what they wrote.\"",docs:["ext"],steps:[
+    {t:`The spare laptop <b>${esc(R.spare_device||"")}</b> belongs to nobody. Who had a reason? Search 400 chat messages <b>by meaning</b>, with your own words (for example <i>money for data</i>, <i>secret deal</i>, <i>delete the logs</i>):`,cmd:"SELECT * FROM lumen.search_messages('your words here');"},
+    {t:"Under the hood, this is <b>pgvector</b>. Write the meaning search yourself: order the messages by the distance between their <code>embedding</code> and your phrase.",ing:"Table <code>lumen.chat_messages</code> · operator <code>&lt;=&gt;</code> · function <code>lumen.meaning_vector('...')</code> · <code>LIMIT 5</code>",rid:"s3b",q:"SELECT msg_id, sender_id, message\nFROM lumen.chat_messages\nORDER BY embedding <=> lumen.meaning_vector('paid for the data')\nLIMIT 5;"},
+    {t:"Messages to people <b>outside</b> the company are interesting. List the direct messages.",ing:"Table <code>lumen.chat_messages</code> · column <code>channel</code> starts with <code>dm:</code> · try <code>LIKE</code>",rid:"s3c",q:"SELECT * FROM lumen.chat_messages WHERE channel LIKE 'dm:%' ORDER BY sent_at;"},
+    {t:"Need someone's employee ID?",ing:"Table <code>lumen.employees</code>",rid:"s3d",q:"SELECT employee_id, name, role FROM lumen.employees;"},
+    {t:"Submit the <b>employee ID</b> of the person who was paid:",cmd:"SELECT lumen.solve(3, 'E-....');",prod:true}],
+    hints:["A job offer is not a crime. Who was talking about being PAID for something?","Look at messages sent to an external contact, and who sent them."]};
+  return{title:"Stage 4 · The Theory",riddle:"\"Test your theory, but keep the scene clean. Make a copy where mistakes can't be seen.\"",docs:["branches","manage"],steps:[
     {t:"Your suspect needs to be linked to the spare laptop. The badge data can prove it, but replaying it <b>rewrites the evidence</b>.<div class='warn'>⚠️ Never run the replay on production. Make a branch first.</div>"},
     {t:"In Lakebase: <b>Branches → Create branch</b> → name it <code>theory</code> → <b>Current data</b>. Switch the SQL Editor to it."},
-    {t:"On the <b>theory</b> branch, replay the night:",code:"SELECT * FROM lumen.replay_night();"},
-    {t:`Find who unlocked <b>${esc(R.spare_device||"the spare laptop")}</b> just before the 02:52 download. Then switch back to <b>production</b> and accuse, with the badge event ID:`,code:"SELECT lumen.accuse('E-....', 'BU-....');"}],
-    hints:["A branch is an instant copy. Whatever the replay changes there, production stays untouched.","There are two unlocks of the spare laptop by the same person. One is at 01:38 (getting ready). Which one lines up with the download?","Accuse the employee from Stage 3, with the BU- event at 02:51."]};
+    {t:"On the <b>theory</b> branch only, replay the night:",cmd:"SELECT * FROM lumen.replay_night();"},
+    {t:`Too many rows? Show only the unlocks of <b>${esc(R.spare_device||"the spare laptop")}</b>.`,ing:"Filter the replay with <code>WHERE device_id = '...'</code>",rid:"s4a",q:`SELECT * FROM lumen.replay_night() WHERE device_id = '${R.spare_device||"DEV-LT-.."}';`},
+    {t:"Switch back to <b>production</b> and accuse: the employee ID plus the badge event that proves it.",cmd:"SELECT lumen.accuse('E-....', 'BU-....');",prod:true}],
+    hints:["A branch is an instant copy. Whatever the replay changes there, production stays untouched.","The same person unlocked the spare laptop twice. The proof is the unlock right before the 02:52 download."]};
 }
 const TELE={1:"Detective, the Crown Jewels dataset was posted online at 3:12 this morning, six hours before our keynote. Start with the security alerts in Lakebase and find exactly which file leaked.",
  2:"The leaked file was downloaded with the intern's account. But Nia swears she never touched it, and the access log has a hole between 02:50 and 03:05. Somebody deleted those rows. Can you bring them back?",
@@ -331,11 +364,13 @@ function renderFolder(){
   if(ftab==="clues"){const c=[[true,"🚨 03:12: a 41.7 GB file (fingerprint 9f3a7c21) leaked online"],[S.stage>=2,"💾 It was crown_jewels_v7, ECHO-7's training data"],[S.stage>=2,"🧑‍🎓 Downloaded with intern Nia Park's account at 02:48"],[S.stage>=3,"⏪ Recovered deleted logs: it came from spare laptop "+(R.spare_device||"")],[S.stage>=4,"💬 Someone was paid for 'early access' by an external contact"],[S.closed,"🪪 Badge replay: "+(R.culprit_name||"")+" unlocked the spare laptop at 02:51"],[S.contaminated,"⚠️ The replay ran on production and rewrote the evidence"]];
     p.innerHTML=`<div class="mh"><b>Clues collected</b></div><div class="cluelist">${c.filter(x=>x[0]).map(x=>`<div>${esc(x[1])}</div>`).join("")}</div>`;return}
   const m=mission();
-  if(m.closed){p.innerHTML=`<div class="closedbox"><div style="font-size:44px">🏅</div><div style="font-family:var(--type);font-size:20px;font-weight:700">Case closed, detective ${esc(S.username||"")}</div><p>You traced the leak to <b>${esc(R.culprit_name||"")}</b> using Lakebase <b>point-in-time branching</b>, <b>meaning search</b> and a <b>what-if branch</b>.</p><div class="proof">${esc(R.proof||"")}</div><p style="font-size:12.5px;color:#6B5A3E">Submit this proof code on the challenge form, then share your "How I cracked it" post on the Databricks Community.</p>${S.contaminated?'<div class="warn">Your code ends in -C because the replay ran on production. Next time, use a branch!</div>':""}<p style="font-size:12px;color:#6B5A3E">Wrong answers: ${S.wrong} · Hints used: ${S.hints}</p></div>`;return}
+  if(m.closed){p.innerHTML=`<div class="closedbox"><div style="font-size:44px">🏅</div><div style="font-family:var(--type);font-size:20px;font-weight:700">Case closed, detective ${esc(S.username||"")}</div><p>You traced the leak to <b>${esc(R.culprit_name||"")}</b> using Lakebase <b>point-in-time branching</b>, <b>meaning search</b> and a <b>what-if branch</b>.</p><div class="proof">${esc(R.proof||"")}</div><p style="font-size:13px;color:#3A2E1C;text-align:left;background:#F3E8CC;border-radius:6px;padding:10px 12px"><b>✍️ Your last mission:</b> submit this proof code on the challenge form, then share on the Databricks Community <b>what YOU learned about Lakebase</b>, in your own words. What surprised you? Where did you get stuck? Nobody is judging your writing. Real experiences help other learners far more than polished AI text.</p>
+ <p style="font-size:12.5px;color:#3A2E1C;text-align:left">🎓 <b>Know Databricks well?</b> Join the <b>Lakebase Mentors</b> track: build a hands-on Lakebase resource for new learners, based on a real challenge.</p>${S.contaminated?'<div class="warn">Your code ends in -C because the replay ran on production. Next time, use a branch!</div>':""}<p style="font-size:12px;color:#6B5A3E">Wrong answers: ${S.wrong} · Code reveals used: ${revealed().length} of ${REVEAL_LIMIT}</p></div>`;return}
   let h=`<div class="mh"><b>${m.title}</b><a class="golb" href="${lbLink()}" target="_blank">Open Lakebase ↗</a></div><div class="riddle">📜 ${m.riddle}<small>Riddle posted on the Community</small></div>`;
-  h+=`<ol class="steps">${m.steps.map(s=>`<li>${s.t}${s.code?codeBox(s.code):""}</li>`).join("")}</ol>`;
-  h+=`<div class="hints">${["💡 Nudge","🧩 Bigger hint","✅ Show me"].map((t,i)=>`<button class="hint" data-h="${i}">${t}</button>`).join("")}</div><div class="hintbox" id="hb"></div>`;
-  p.innerHTML=h;wireCopy(p);
+  h+=`<div style="text-align:right;margin:-4px 0 6px"><span class="revcount">🔒 Code reveals left for the whole case: <b>${revLeft()} of ${REVEAL_LIMIT}</b></span></div>`;
+  h+=`<ol class="steps">${m.steps.map(s=>`<li>${s.t}${s.ing?`<span class="ingr">🧩 ${s.ing}</span>`:""}${s.rid?revealBox(s.rid,s.q):""}${s.cmd?codeBox(s.cmd):""}${s.prod?`<div class="prodnote">⚠️ Answers only count on the production branch.</div>`:""}</li>`).join("")}</ol>`;
+  h+=`<div class="hints">${["💡 Nudge","🧩 Bigger hint"].map((t,i)=>`<button class="hint" data-h="${i}">${t}</button>`).join("")}</div><div class="hintbox" id="hb"></div>`+docLinks(m.docs);
+  p.innerHTML=h;wireCopy(p);wireReveal(p);
   p.querySelectorAll(".hint").forEach(b=>b.onclick=()=>{const hb=$("hb");hb.style.display="block";hb.textContent=m.hints[+b.dataset.h]});
 }
 document.querySelectorAll(".ftabs button").forEach(b=>b.onclick=()=>{ftab=b.dataset.f;document.querySelectorAll(".ftabs button").forEach(x=>x.classList.toggle("on",x===b));renderFolder()});

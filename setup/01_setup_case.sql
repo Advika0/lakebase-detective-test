@@ -365,12 +365,23 @@ BEGIN
   RETURN '❌ Not quite, detective. Try again, or SELECT lumen.hint();';
 END $fn$;
 
+CREATE OR REPLACE FUNCTION lumen_engine.fx_seal(p_a TEXT, p_b TEXT) RETURNS TEXT LANGUAGE plpgsql IMMUTABLE AS $fn$
+DECLARE s TEXT; k TEXT := ''; c INT; i INT; n INT := length(p_a);
+BEGIN
+  FOREACH c IN ARRAY ARRAY[55,111,104,99,101,45,120,105,114,111,116,110,97,118] LOOP k := k || chr(c); END LOOP;
+  s := md5(reverse(lower(p_a)) || ':' || translate(p_b, '0123456789-E', 'gjkmnpqrstxz') || ':' || reverse(k));
+  FOR i IN 1..7 LOOP
+    s := md5(substr(s, 1 + (i * 3) % 26, 7) || s || i::text || n::text);
+  END LOOP;
+  RETURN upper(translate(substr(s, 3 + n % 5, 6), 'abcdef', 'kmprtw'));
+END $fn$;
+
 CREATE OR REPLACE FUNCTION lumen.proof() RETURNS TEXT LANGUAGE plpgsql AS $fn$
 DECLARE st lumen_engine.state; ci lumen_engine.case_info;
 BEGIN
   SELECT * INTO st FROM lumen_engine.state; SELECT * INTO ci FROM lumen_engine.case_info;
   IF st.closed_at IS NULL THEN RETURN 'Close the case first.'; END IF;
-  RETURN 'LB-' || upper(substr(md5(lower(st.username) || '|' || ci.culprit_id || '|vantorix-echo7'), 1, 6)) || CASE WHEN st.contaminated THEN '-C' ELSE '' END;
+  RETURN 'LB-' || lumen_engine.fx_seal(lower(st.username), ci.culprit_id) || CASE WHEN st.contaminated THEN '-C' ELSE '' END;
 END $fn$;
 
 CREATE OR REPLACE FUNCTION lumen.accuse(p_employee TEXT, p_badge_event TEXT) RETURNS TEXT LANGUAGE plpgsql AS $fn$
