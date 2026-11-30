@@ -1,21 +1,23 @@
-"""The Lakebase Files - setup test app ("Hello, Detective").
+"""Detective HQ · The Lakebase Files: The Launch Night Leak.
 
-Goal of this test: find out how easy it is for a player to launch an app in
-Free Edition and connect it to their own Lakebase. The app walks them through
-setup step by step and shows exactly what worked and what didn't.
+A Databricks App that shows the evidence board. It never runs the detective's
+queries: players do all investigation in the Lakebase UI. The app only READS
+their progress from Lakebase (lumen_engine.state) and reveals clues as they
+solve each stage.
 """
+import hashlib
 import os
-import traceback
 
 import psycopg
-from flask import Flask, redirect, render_template_string, request, url_for
+from flask import Flask, jsonify, request, send_from_directory
 
-app = Flask(__name__)
+HERE = os.path.dirname(os.path.abspath(__file__))
+app = Flask(__name__, static_folder=os.path.join(HERE, "static"), static_url_path="/static")
+MANUAL = {}   # connection details typed into the setup screen (in memory; reset on restart)
+SECRET = "vantorix-echo7"
 
-# Connection details typed into the setup form (kept in memory; reset on app restart)
-MANUAL = {}
 
-
+# ----------------------------------------------------------------- connection
 def client_id():
     return os.environ.get("DATABRICKS_CLIENT_ID", "")
 
@@ -25,8 +27,25 @@ def workspace_client():
     return WorkspaceClient()
 
 
+_HOST = None
+
+
+def workspace_host():
+    global _HOST
+    if _HOST is not None:
+        return _HOST
+    _HOST = ""
+    try:
+        h = workspace_client().config.host or ""
+        _HOST = h if h.startswith("http") else ("https://" + h if h else "")
+    except Exception:  # noqa: BLE001
+        pass
+    return _HOST
+
+
 def find_database():
-    """Return (config, how_found, error). Tries env vars, then the setup form, then auto-discovery."""
+    if os.environ.get("DEV_CONNINFO"):
+        return {"host": "local test database", "endpoint": "local"}, "local", None
     if os.environ.get("PGHOST") and os.environ.get("ENDPOINT_NAME"):
         return {"host": os.environ["PGHOST"], "endpoint": os.environ["ENDPOINT_NAME"]}, "app settings", None
     if MANUAL.get("host") and MANUAL.get("endpoint"):
@@ -42,154 +61,115 @@ def find_database():
                     host = getattr(getattr(ep.status, "hosts", None), "host", None)
                     if host and "READ_ONLY" not in etype:
                         return {"host": host, "endpoint": ep.name}, "auto-discovery", None
-        return None, None, "The app could not see any Lakebase project (it may not have permission to look)."
+        return None, None, "The app could not see your Lakebase project automatically."
     except Exception as e:  # noqa: BLE001
         return None, None, f"Auto-discovery failed: {type(e).__name__}: {e}"
 
 
 def connect(cfg):
-    if os.environ.get("DEV_CONNINFO"):  # local testing only
-        return psycopg.connect(os.environ["DEV_CONNINFO"])
+    if os.environ.get("DEV_CONNINFO"):
+        return psycopg.connect(os.environ["DEV_CONNINFO"], autocommit=True)
     token = workspace_client().postgres.generate_database_credential(endpoint=cfg["endpoint"]).token
-    return psycopg.connect(
-        host=cfg["host"], port=5432, dbname=os.environ.get("PGDATABASE", "databricks_postgres"),
-        user=client_id(), password=token, sslmode="require", connect_timeout=15,
-    )
+    return psycopg.connect(host=cfg["host"], port=5432, dbname=os.environ.get("PGDATABASE", "databricks_postgres"),
+                           user=client_id(), password=token, sslmode="require", connect_timeout=15, autocommit=True)
 
 
-def grant_sql(cid):
-    cid = cid or "<APP_CLIENT_ID>"
-    return f"""-- Lets the Detective HQ app read your case (run once, on the production branch)
+def grant_sql():
+    cid = client_id() or "<APP_CLIENT_ID>"
+    return f"""-- Lets Detective HQ read your case progress (run on the production branch)
 CREATE EXTENSION IF NOT EXISTS databricks_auth;
-SELECT databricks_create_role('{cid}', 'SERVICE_PRINCIPAL');
+DO $$ BEGIN PERFORM databricks_create_role('{cid}', 'SERVICE_PRINCIPAL'); EXCEPTION WHEN OTHERS THEN NULL; END $$;
 GRANT CONNECT ON DATABASE databricks_postgres TO "{cid}";
 GRANT USAGE ON SCHEMA lumen, lumen_engine TO "{cid}";
-GRANT SELECT ON ALL TABLES IN SCHEMA lumen TO "{cid}";
-GRANT SELECT ON ALL TABLES IN SCHEMA lumen_engine TO "{cid}";"""
+GRANT SELECT ON ALL TABLES IN SCHEMA lumen, lumen_engine TO "{cid}";"""
 
 
-@app.route("/", methods=["GET"])
-def home():
-    steps, staff, detective, raw = [], [], None, []
-    steps.append(("ok", "The app is running", "You launched Detective HQ in your workspace. 🎉"))
+def proof_code(username, culprit, contaminated):
+    code = "LB-" + hashlib.md5(f"{username.lower()}|{culprit}|{SECRET}".encode()).hexdigest()[:6].upper()
+    return code + ("-C" if contaminated else "")
 
+
+def iso(t):
+    return t.isoformat() if t else None
+
+
+# ----------------------------------------------------------------- API
+@app.route("/api/state")
+def api_state():
+    out = {"host": workspace_host(), "client_id": client_id(), "grant_sql": grant_sql()}
     cfg, how, err = find_database()
-    if cfg:
-        steps.append(("ok", "Found your Lakebase database", f"Found via {how}: {cfg['host']}"))
-    else:
-        steps.append(("todo", "Tell the app where your Lakebase is", "Fill in the short form below."))
-        raw.append(err)
+    if not cfg:
+        out.update(phase="find_db", error=err)
+        return jsonify(out)
+    out["db_host"], out["found_via"] = cfg["host"], how
+    try:
+        conn = connect(cfg)
+    except Exception as e:  # noqa: BLE001
+        out.update(phase="grant", error=f"{type(e).__name__}: {e}")
+        return jsonify(out)
+    try:
+        with conn, conn.cursor() as cur:
+            try:
+                cur.execute("""SELECT username, generated_at, started_at, stage, s1_at, s2_at, s3_at, closed_at,
+                                      wrong_answers, hints_used, contaminated FROM lumen_engine.state WHERE id = 1""")
+                st = cur.fetchone()
+            except Exception as e:  # noqa: BLE001
+                msg = str(e).lower()
+                out.update(phase="grant" if "permission" in msg else "load_case", error=f"{type(e).__name__}: {e}")
+                return jsonify(out)
+            if not st or not st[1]:
+                out.update(phase="start_case")
+                return jsonify(out)
+            username, gen, started, stage, s1, s2, s3, closed, wrong, hints, contam = st
+            out.update(username=username, generated_at=iso(gen), started_at=iso(started), stage=stage,
+                       wrong=wrong, hints=hints, contaminated=contam, closed=bool(closed))
+            if not started:
+                out.update(phase="open_case")
+                return jsonify(out)
+            out["phase"] = "play"
+            cur.execute("SELECT culprit_id, framed_id, herring_id, spare_device, gap_log_ids, badge_key, motive_msg_ids FROM lumen_engine.case_info")
+            culprit, framed, herring, spare, gap, badge_key, motive = cur.fetchone()
+            reveal = {}
+            if stage >= 2:
+                reveal.update(leaked="crown_jewels_v7", framed_account="nia.park", framed_id=framed)
+            if stage >= 3:
+                reveal.update(spare_device=spare, gap_ids=list(gap or []))
+            if stage >= 4:
+                cur.execute("SELECT m.message, m.sent_at, e.name FROM lumen.chat_messages m JOIN lumen.employees e ON e.employee_id = m.sender_id "
+                            "WHERE m.msg_id = ANY(%s) ORDER BY m.sent_at", (list(motive or []),))
+                rows = cur.fetchall()
+                reveal.update(culprit_id=culprit, herring_id=herring, motive=[{"text": r[0], "at": r[1].strftime("%H:%M"), "who": r[2]} for r in rows])
+            if closed:
+                cur.execute("SELECT name FROM lumen.employees WHERE employee_id = %s", (culprit,))
+                reveal.update(badge_event=badge_key, culprit_name=cur.fetchone()[0], proof=proof_code(username, culprit, contam))
+            out["reveal"] = reveal
+    finally:
+        conn.close()
+    return jsonify(out)
 
-    db_ok = False
-    if cfg:
-        try:
-            with connect(cfg) as conn, conn.cursor() as cur:
-                cur.execute("SELECT 1")
-            db_ok = True
-            steps.append(("ok", "Connected to your database", "The app signed in to Lakebase securely."))
-        except Exception as e:  # noqa: BLE001
-            steps.append(("todo", "Give the app permission",
-                          "Copy the SQL below and run it in your Lakebase SQL editor, then refresh this page."))
-            raw.append(f"Connect failed: {type(e).__name__}: {e}")
 
-    if db_ok:
-        try:
-            with connect(cfg) as conn, conn.cursor() as cur:
-                cur.execute("SELECT staff_id, name, role FROM lumen.staff ORDER BY staff_id")
-                staff = cur.fetchall()
-                cur.execute("SELECT username FROM lumen_engine.state")
-                row = cur.fetchone()
-                detective = row[0] if row else None
-            steps.append(("ok", "Opened your case file", f"{len(staff)} suspects loaded from your own database."))
-        except Exception as e:  # noqa: BLE001
-            steps.append(("todo", "Load the case", "Run 01_setup_case.sql in Lakebase first, then the permission SQL."))
-            raw.append(f"Read failed: {type(e).__name__}: {e}")
-
-    return render_template_string(PAGE, steps=steps, staff=staff, detective=detective, raw=raw,
-                                  need_form=cfg is None, need_grant=bool(cfg) and not db_ok,
-                                  grant=grant_sql(client_id()), cid=client_id() or "(not available)",
-                                  all_ok=bool(staff))
+@app.route("/api/setup", methods=["POST"])
+def api_setup():
+    data = request.get_json(force=True, silent=True) or {}
+    MANUAL["host"] = (data.get("host") or "").strip()
+    MANUAL["endpoint"] = (data.get("endpoint") or "").strip()
+    return jsonify(ok=True)
 
 
-@app.route("/setup", methods=["POST"])
-def setup():
-    MANUAL["host"] = request.form.get("host", "").strip()
-    MANUAL["endpoint"] = request.form.get("endpoint", "").strip()
-    return redirect(url_for("home"))
-
-
-@app.route("/reset", methods=["POST"])
-def reset():
+@app.route("/api/reset_connection", methods=["POST"])
+def api_reset():
     MANUAL.clear()
-    return redirect(url_for("home"))
+    return jsonify(ok=True)
 
 
-PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>Detective HQ</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
- body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;background:#FAFAF7;color:#1D2533}
- header{background:linear-gradient(135deg,#0B1F3A,#13305A);color:#fff;padding:48px 24px}
- .w{max-width:880px;margin:0 auto}
- .eb{color:#C9A227;letter-spacing:.16em;font-size:12px;font-weight:700;text-transform:uppercase}
- h1{font-size:40px;margin:10px 0 6px} header p{color:#D5DDEA;margin:0;font-size:17px}
- main{padding:32px 24px}
- .card{background:#fff;border:1px solid #E6E3DA;border-radius:16px;padding:22px 24px;margin-bottom:18px}
- h2{color:#0B1F3A;font-size:20px;margin:0 0 14px}
- .step{display:flex;gap:14px;padding:10px 0;border-top:1px solid #F0EEE7} .step:first-of-type{border-top:none}
- .dot{width:28px;height:28px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
- .ok .dot{background:#E3F2EA;color:#2E7D5B} .todo .dot{background:#FCF1DC;color:#B7791F}
- .step b{display:block;color:#0B1F3A} .step span{color:#5E6878;font-size:14px;word-break:break-all}
- label{display:block;font-size:13px;color:#5E6878;margin:12px 0 4px}
- input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #E6E3DA;border-radius:8px;font-size:14px}
- button{margin-top:14px;background:#0B1F3A;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-weight:600;cursor:pointer}
- pre{background:#0E1726;color:#D7E0EE;padding:16px;border-radius:12px;overflow-x:auto;font-size:13px;line-height:1.6}
- .hint{background:#F5EBC8;border-left:4px solid #C9A227;border-radius:8px;padding:12px 16px;font-size:14px;color:#4A3B0B}
- .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
- .sus{border:1px solid #E6E3DA;border-radius:12px;padding:14px;text-align:center}
- .sus .f{font-size:30px} .sus b{display:block;color:#0B1F3A} .sus span{font-size:13px;color:#5E6878}
- details{font-size:13px;color:#5E6878} details pre{font-size:12px}
-</style></head><body>
-<header><div class="w"><div class="eb">The Lakebase Files · Setup test</div>
-<h1>🕵️ Detective HQ</h1>
-<p>{% if all_ok %}Welcome{% if detective %}, detective <b>{{ detective }}</b>{% endif %}. Your case file is open.{% else %}Let's get your HQ connected to your case. Follow the steps below.{% endif %}</p>
-</div></header>
-<main class="w">
- <div class="card"><h2>Setup checklist</h2>
- {% for status, title, text in steps %}
-  <div class="step {{ status }}"><div class="dot">{{ '✓' if status=='ok' else '!' }}</div><div><b>{{ title }}</b><span>{{ text }}</span></div></div>
- {% endfor %}
- </div>
+@app.route("/setup.sql")
+def setup_sql():
+    return send_from_directory(os.path.join(HERE, "setup"), "01_setup_case.sql", mimetype="text/plain")
 
- {% if need_form %}
- <div class="card"><h2>📍 Where is your Lakebase?</h2>
-  <div class="hint">In Lakebase, open your project. <b>Host:</b> click <b>Connect</b> → <b>Parameters only</b> → copy <b>PGHOST</b>.
-  <b>Endpoint:</b> go to your branch's <b>Computes</b> tab → <b>Get ID</b> → <b>Copy resource name</b>.</div>
-  <form method="post" action="/setup">
-   <label>Host (looks like ep-xxxx.database....databricks.com)</label><input name="host" required>
-   <label>Endpoint resource name (looks like projects/.../branches/.../endpoints/...)</label><input name="endpoint" required>
-   <button type="submit">Connect my HQ</button>
-  </form></div>
- {% endif %}
 
- {% if need_grant %}
- <div class="card"><h2>🔑 Give the app permission</h2>
-  <p style="color:#5E6878;margin-top:0">Your app has its own ID: <code>{{ cid }}</code>. Paste this into your Lakebase SQL editor (production branch), click Run, then refresh this page.</p>
-  <pre>{{ grant }}</pre>
-  <form method="post" action="/reset"><button type="submit" style="background:#fff;color:#0B1F3A;border:1px solid #E6E3DA">Re-enter connection details</button></form>
- </div>
- {% endif %}
-
- {% if staff %}
- <div class="card"><h2>🗂️ The suspects (read live from your Lakebase)</h2>
-  <div class="grid">{% for sid, name, role in staff %}
-   <div class="sus"><div class="f">🧑‍💼</div><b>{{ name }}</b><span>{{ role }}</span></div>{% endfor %}</div>
- </div>
- <div class="hint">✅ Setup test passed! Please tell Claude how long this took and which steps were confusing.</div>
- {% endif %}
-
- {% if raw %}<details style="margin-top:18px"><summary>Technical details (for Claude)</summary><pre>{% for r in raw %}{{ r }}
-{% endfor %}</pre></details>{% endif %}
-</main></body></html>"""
+@app.route("/")
+def index():
+    return send_from_directory(app.static_folder, "index.html")
 
 
 if __name__ == "__main__":

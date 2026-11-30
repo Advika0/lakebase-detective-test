@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detective HQ · The Launch Night Leak</title>
+<style>
+:root{--gold:#C9A227;--gold2:#F2C14E;--navy:#0B1F3A;--red:#B3242B;--yarn:#C1272D;
+  --type:"American Typewriter","Courier New",Courier,monospace;--hand:"Marker Felt","Bradley Hand","Segoe Print","Comic Sans MS",cursive;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0B0806;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+button{font-family:inherit}
+#hq{height:100vh;display:flex;gap:14px;padding:14px;background:radial-gradient(ellipse at 45% -10%,#5A4128 0%,#2A1C11 35%,#0B0806 75%)}
+.boardzone{flex:1;display:flex;flex-direction:column;min-width:0}
+.hqhead{display:flex;align-items:center;gap:12px;margin-bottom:10px;color:#E9D9BD}
+.hqhead .title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-family:var(--serif);font-size:19px;font-weight:700}
+.hqhead .title span{color:var(--gold2)}
+.progress{margin-left:auto;display:flex;gap:6px;align-items:center}
+.stamp-mini{white-space:nowrap;font-family:var(--type);font-size:11px;letter-spacing:.06em;border:2px solid #6E5B45;color:#8C7A62;border-radius:4px;padding:3px 7px;transform:rotate(-2deg)}
+.stamp-mini.done{border-color:#2F8A4F;color:#3FBF6A} .stamp-mini.cur{border-color:var(--gold2);color:var(--gold2)}
+.hbtn2{white-space:nowrap;background:transparent;border:1px solid #6E5B45;color:#E9D9BD;border-radius:7px;padding:5px 10px;font-size:12px;cursor:pointer;text-decoration:none}
+.telegram{position:relative;margin-bottom:10px;background:#F6EFD9;color:#2A2117;border-radius:4px;padding:9px 40px 10px 62px;box-shadow:0 10px 24px rgba(0,0,0,.45);font-family:var(--type);font-size:13px;line-height:1.5;min-height:58px}
+.telegram .av{position:absolute;left:12px;top:10px;width:40px;height:40px;border-radius:50%;background:#1E2A3C;display:flex;align-items:center;justify-content:center;font-size:22px}
+.telegram .from{font-size:10px;letter-spacing:.16em;color:#8A6D3B;font-weight:700}
+.frame{position:relative;flex:1;border-radius:10px;padding:16px;background:linear-gradient(135deg,#5B3A1E,#3A2412 50%,#5B3A1E);box-shadow:0 30px 60px rgba(0,0,0,.7),inset 0 0 0 2px #7A5230}
+.cork{position:absolute;inset:16px;border-radius:4px;overflow:hidden;background:radial-gradient(ellipse at 50% 18%,rgba(255,226,170,.28),transparent 62%),radial-gradient(circle at 20% 30%,#C08B57 0 1.5px,transparent 2.5px) 0 0/19px 19px,radial-gradient(circle at 70% 60%,#8F6034 0 1.5px,transparent 2.5px) 0 0/27px 27px,radial-gradient(circle at 40% 80%,#B07A45 0 1px,transparent 2px) 0 0/13px 13px,#A9743F;box-shadow:inset 0 0 90px rgba(0,0,0,.6)}
+.cork svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.yarn{fill:none;stroke:var(--yarn);stroke-width:2.6;stroke-linecap:round;filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))}
+.yarn.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:drawline 1.1s ease forwards}
+@keyframes drawline{to{stroke-dashoffset:0}}
+.it{position:relative;cursor:zoom-in;transition:transform .2s;filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
+.it:hover{transform:var(--rot) scale(1.04)!important;z-index:6}
+.it.fresh{animation:drop .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes drop{0%{opacity:0;transform:translateY(-40px) rotate(-10deg) scale(1.1)}100%{opacity:1}}
+.pin{position:absolute;top:-9px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;z-index:4;background:radial-gradient(circle at 35% 30%,#FF9A9A,#C21F26 55%,#7A0F14);box-shadow:2px 4px 4px rgba(0,0,0,.45)}
+.pin.blue{background:radial-gradient(circle at 35% 30%,#9AC4FF,#2457C2 55%,#0F2A7A)} .pin.gold{background:radial-gradient(circle at 35% 30%,#FFF1B0,#D4A21E 55%,#7A5A0F)}
+.news{width:clamp(210px,22%,290px);background:#F1E9D6;padding:12px 14px 14px;color:#2B2117;background-image:linear-gradient(rgba(0,0,0,.03) 1px,transparent 1px);background-size:100% 4px}
+.news .mast{font-family:var(--serif);font-size:10px;letter-spacing:.2em;text-align:center;border-bottom:2px solid #2B2117;padding-bottom:3px;margin-bottom:6px}
+.news h2{font-family:var(--serif);font-size:17px;line-height:1.12;margin:0 0 6px;text-align:center}
+.news p{font-family:var(--serif);font-size:10.5px;line-height:1.35;margin:0;columns:2;column-gap:10px;text-align:justify}
+.index{width:clamp(160px,16%,215px);background:#FFFDF6;padding:10px 12px 12px;color:#25303D;font-family:var(--type);font-size:11.5px;line-height:1.45;background-image:linear-gradient(#E5343A 0 0),repeating-linear-gradient(transparent 0 17px,#BFD7F0 17px 18px);background-size:100% 1.5px,100% 100%;background-position:0 26px,0 9px;background-repeat:no-repeat,repeat}
+.index b{display:block;font-size:12px;letter-spacing:.04em;margin-bottom:6px;color:#111}
+.sticky{width:clamp(140px,14%,190px);min-height:110px;background:linear-gradient(160deg,#FFF09A,#FFE266);padding:16px 12px 12px;color:#3A2E05;font-family:var(--hand);font-size:14.5px;line-height:1.3}
+.sticky.pink{background:linear-gradient(160deg,#FFC9D6,#FFB0C3)} .sticky.green{background:linear-gradient(160deg,#D6F5B8,#BDEB91)}
+.photo{width:clamp(150px,15%,200px);background:#FAFAF7;padding:9px 9px 12px;color:#2A2A2A;text-align:center;outline:3px solid var(--gold2)}
+.photo .ph{height:84px;display:flex;align-items:center;justify-content:center;font-size:46px;background:linear-gradient(160deg,#2C3E57,#141E2C)}
+.photo .cap{font-family:var(--hand);font-size:14.5px;margin-top:7px}
+.chat{width:clamp(200px,20%,260px);background:#1E1F24;color:#E6E7EA;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.4}
+.chat .ch{font-size:10.5px;color:#9AA0A6;margin-bottom:6px;font-weight:700} .chat .bub{background:#2D2F36;border-radius:8px;padding:7px 9px;margin-top:6px} .chat .bub small{display:block;color:#9AA0A6;font-size:10px;margin-bottom:2px}
+.envelope{width:clamp(170px,17%,220px);height:120px;background:#D9B98A;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5B3E1B;overflow:visible}
+.envelope::before{content:"";position:absolute;inset:0 0 auto 0;height:60%;background:linear-gradient(to bottom right,transparent 49.5%,#C8A673 50%) left/50% 100% no-repeat,linear-gradient(to bottom left,transparent 49.5%,#C8A673 50%) right/50% 100% no-repeat}
+.envelope .conf{font-family:var(--type);font-weight:700;letter-spacing:.12em;border:2px solid var(--red);color:var(--red);padding:2px 8px;transform:rotate(-7deg);font-size:11.5px;z-index:1}
+.envelope .sub{font-family:var(--type);font-size:10.5px;margin-top:8px;z-index:1;text-align:center;padding:0 8px}
+.envelope .seal{position:absolute;bottom:12px;right:12px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#E05A5A,#8E1B1B)}
+.printout{width:clamp(230px,24%,300px);background:#FFFDF6;padding:10px 12px 12px;color:#1F2430;font-family:var(--type);font-size:11px;line-height:1.5;border-top:6px solid var(--gold2)}
+.printout table{width:100%;border-collapse:collapse;font-size:10.5px} .printout td{padding:1px 3px;border-bottom:1px dashed #D5D0C0} .printout tr.hit td{background:#FFE7A3;font-weight:700}
+.badge{width:clamp(118px,12.6%,160px);background:#fff;border-radius:10px;overflow:hidden;text-align:center;box-shadow:0 0 0 1px #DADDE3 inset}
+.badge .strap{position:absolute;top:-34px;left:50%;width:18px;height:40px;margin-left:-9px;background:linear-gradient(90deg,#1D3F8F,#2B5BD1,#1D3F8F);z-index:0;border-radius:2px}
+.badge .clip{position:absolute;top:-8px;left:50%;width:34px;height:12px;margin-left:-17px;background:linear-gradient(#C9CED6,#8F96A1);border-radius:3px;z-index:4}
+.badge .hd{background:linear-gradient(90deg,#0B1F3A,#1D3F8F);color:#fff;font-size:9.5px;letter-spacing:.18em;font-weight:800;padding:7px 4px 5px}
+.badge .hd span{color:var(--gold2)}
+.badge .pp{width:58%;aspect-ratio:1;margin:9px auto 5px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,3.2vw,40px)}
+.badge .nm{font-weight:800;font-size:12.5px;color:#111827;letter-spacing:.02em}
+.badge .rl{font-size:10px;color:#4B5563;margin-top:1px}
+.badge .id{font-family:"SF Mono",Menlo,monospace;font-size:10px;color:#1D3F8F;margin-top:3px;font-weight:700}
+.badge .bar{height:14px;margin:5px 14px 9px;background:repeating-linear-gradient(90deg,#111 0 2px,transparent 2px 3px,#111 3px 4px,transparent 4px 7px)}
+.scrib{position:absolute;top:-34px;left:50%;transform:translateX(-50%) rotate(-5deg);font-family:var(--hand);color:var(--red);font-size:15px;z-index:7;white-space:nowrap;background:rgba(255,250,225,.92);padding:1px 7px;border-radius:3px;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.circle{position:absolute;inset:-12px -14px -10px -12px;border:3px solid var(--red);border-radius:50%;transform:rotate(-6deg);pointer-events:none;animation:circ .8s ease;z-index:5}
+@keyframes circ{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.bigstamp{position:absolute;z-index:8;font-family:var(--type);font-weight:900;color:rgba(179,36,43,.88);border:5px solid rgba(179,36,43,.88);padding:6px 18px;border-radius:8px;letter-spacing:.12em;text-transform:uppercase;pointer-events:none;mix-blend-mode:multiply;animation:slam .5s cubic-bezier(.2,1.6,.4,1)}
+.bigstamp.ok{font-size:16px;color:rgba(31,122,61,.9);border-color:rgba(31,122,61,.9)}
+.bigstamp.closed{font-size:52px;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-12deg)}
+@keyframes slam{0%{opacity:0;transform:var(--from,translate(-50%,-50%)) scale(2.6) rotate(-12deg)}100%{opacity:1}}
+/* folder */
+.folder{width:400px;flex:none;position:relative;margin-top:30px;background:linear-gradient(170deg,#E9C98E,#D9B272);border-radius:4px 14px 6px 6px;box-shadow:0 26px 50px rgba(0,0,0,.65);display:flex;flex-direction:column;color:#2E2213}
+.folder::before{content:"CASE 001";position:absolute;top:-28px;left:18px;height:30px;padding:6px 18px 0;background:#E9C98E;border-radius:10px 10px 0 0;font-family:var(--type);font-weight:700;letter-spacing:.14em;font-size:13px;color:#6B4E22}
+.fclip{position:absolute;top:-16px;right:40px;width:22px;height:58px;border:4px solid #9AA3AD;border-radius:12px;z-index:3}
+.ftabs{display:flex;gap:4px;margin:12px 14px 0}
+.ftabs button{flex:1;border:none;background:rgba(255,255,255,.25);color:#5A4520;padding:7px;border-radius:6px 6px 0 0;font-size:12px;font-weight:700;cursor:pointer}
+.ftabs button.on{background:#FFFDF6;color:#2E2213}
+.paper{margin:0 14px;background:#FFFDF6;border-radius:0 0 2px 2px;box-shadow:0 4px 10px rgba(0,0,0,.2);padding:16px 16px 14px;flex:1;overflow:auto;font-size:13.5px;line-height:1.5}
+.paper .mh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.paper .mh b{font-family:var(--type);font-size:15px}
+.golb{background:#1D4ED8;color:#fff;border:none;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;text-decoration:none;box-shadow:0 3px 8px rgba(29,78,216,.35)}
+.riddle{background:#F3E8CC;border:1px dashed #A88445;border-radius:4px;padding:10px 12px;font-family:var(--serif);font-style:italic;font-size:14.5px;color:#4A3613;margin:8px 0 12px}
+.riddle small{display:block;font-family:-apple-system,sans-serif;font-style:normal;font-size:11px;color:#8A6D3B;margin-top:4px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:9px 0 9px 32px;border-top:1px dashed #E1D7C2;color:#2A2A2A}
+.steps li:first-child{border-top:none}
+.steps li::before{content:counter(s);position:absolute;left:0;top:9px;width:22px;height:22px;border-radius:50%;border:2px solid #2A2A2A;font-family:var(--type);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.steps li.done{color:#9A9384} .steps li.done::before{content:"✓";border-color:#2F8A4F;background:#2F8A4F;color:#fff}
+.code{display:flex;gap:6px;align-items:center;margin-top:6px;background:#0F172A;border-radius:7px;padding:6px 6px 6px 10px}
+.code code{flex:1;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.5px;color:#BFE3FF;white-space:pre-wrap;word-break:break-all}
+.copy{background:var(--gold2);color:#1A1A1A;border:none;border-radius:5px;padding:5px 9px;font-weight:800;font-size:11px;cursor:pointer}
+.warn{background:#FDECEC;border-left:4px solid var(--red);padding:8px 10px;border-radius:4px;font-size:12.5px;margin-top:6px;color:#5B1A1A}
+.timebox{background:#EEF2FF;border:1px solid #C7D2FE;border-radius:6px;padding:8px 10px;margin-top:6px;font-size:13px}
+.hints{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.hint{background:#fff;border:1px solid #CDBF9F;color:#5A4520;border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer}
+.hintbox{display:none;margin-top:8px;background:#FFF6D8;border-left:3px solid var(--gold);border-radius:4px;padding:8px 10px;font-size:12.5px;color:#3A2E05;white-space:pre-wrap}
+.cluelist div{padding:7px 0;border-top:1px dashed #E1D7C2;font-family:var(--type);font-size:12.5px} .cluelist div:first-child{border-top:none} .cluelist .no{color:#9A9384}
+.foldfoot{padding:10px 16px 14px;font-size:11px;color:#6B4E22;font-family:var(--type)}
+.closedbox{text-align:center;padding:10px 0}
+.closedbox .proof{display:inline-block;font-family:"SF Mono",Menlo,monospace;font-size:20px;letter-spacing:.06em;border:2px dashed var(--red);color:var(--red);padding:6px 14px;border-radius:6px;margin:8px 0}
+/* overlays */
+.overlay{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 0%,rgba(90,65,40,.94),rgba(8,5,3,.97) 70%);display:flex;align-items:center;justify-content:center}
+.overlay.off{display:none}
+.dossier{position:relative;width:min(920px,94vw);height:min(620px,88vh);background:linear-gradient(170deg,#E9C98E,#D9B272);border-radius:6px 16px 8px 8px;box-shadow:0 40px 80px rgba(0,0,0,.7);padding:22px}
+.dossier .tabt{position:absolute;top:-30px;left:24px;height:32px;padding:7px 18px 0;background:#E9C98E;border-radius:10px 10px 0 0;font-family:var(--type);font-weight:700;letter-spacing:.14em;font-size:13px;color:#6B4E22}
+.dpage{height:calc(100% - 58px);background:#FFFDF6;border-radius:3px;box-shadow:0 4px 12px rgba(0,0,0,.2);padding:24px 30px;overflow:auto;color:#2A2117}
+.dpage h2{font-family:var(--serif);font-size:28px;margin:0 0 4px} .dpage .kick{font-family:var(--type);font-size:12px;letter-spacing:.18em;color:#A0782F;margin-bottom:10px}
+.dpage p{font-family:var(--serif);font-size:16px;line-height:1.6;margin:0 0 12px}
+.dpage .stampy{display:inline-block;font-family:var(--type);font-weight:800;color:var(--red);border:3px solid var(--red);padding:2px 10px;transform:rotate(-4deg);letter-spacing:.1em;font-size:13px;margin:4px 0 12px}
+.cast{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.castc{display:flex;gap:10px;align-items:flex-start;background:#FBF6EA;border:1px solid #E6DCC6;border-radius:6px;padding:10px}
+.castc .pp{flex:none;width:50px;height:50px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.castc b{font-size:14px;display:block} .castc .r{font-family:var(--type);font-size:10.5px;color:#7A6A4E} .castc .q{font-family:var(--serif);font-style:italic;font-size:13px;margin-top:4px}
+.castc.lead{grid-column:span 3;background:#EEF3FA;border-color:#C9D6EA}
+.etable{width:100%;border-collapse:collapse;font-size:13px}
+.etable th{text-align:left;font-family:var(--type);font-size:11px;letter-spacing:.1em;color:#7A6A4E;border-bottom:2px solid #2A2117;padding:6px 8px}
+.etable td{padding:7px 8px;border-bottom:1px dashed #E1D7C2;vertical-align:top}
+.etable code{font-family:"SF Mono",Menlo,monospace;font-size:12px;background:#F1EBDD;padding:1px 6px;border-radius:4px}
+.hw{display:grid;grid-template-columns:1fr 50px 1fr;gap:10px;align-items:center;margin:12px 0}
+.hwbox{border-radius:10px;padding:14px;font-size:14px;line-height:1.5} .hwbox.a{background:#2A1C11;color:#F3E6CF} .hwbox.b{background:#EEF2FF;color:#1F2937;border:1px solid #C7D2FE}
+.hwbox b{display:block;font-size:15px;margin-bottom:4px} .hw .arr{text-align:center;font-size:26px;color:#A0782F}
+.dnav{position:absolute;left:22px;right:22px;bottom:14px;display:flex;align-items:center;gap:10px}
+.dnav .dots{display:flex;gap:6px;margin:0 auto} .dnav .dots i{width:9px;height:9px;border-radius:50%;background:#B99A63;display:block} .dnav .dots i.on{background:#2A2117}
+.dbtn{background:#2A2117;color:#F3E6CF;border:none;border-radius:8px;padding:9px 18px;font-weight:700;cursor:pointer;font-size:13.5px}
+.dbtn.ghost{background:transparent;color:#4A3613;border:1px solid #8A6D3B}
+.setupstep{display:flex;gap:12px;padding:11px 0;border-top:1px dashed #E1D7C2}
+.setupstep:first-of-type{border-top:none}
+.setupstep .dot{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;border:2px solid #C9BBA0;color:#9A8B70}
+.setupstep.ok .dot{background:#2F8A4F;border-color:#2F8A4F;color:#fff} .setupstep.now .dot{border-color:#1D4ED8;color:#1D4ED8;box-shadow:0 0 0 4px rgba(29,78,216,.15)}
+.setupstep.later{opacity:.45}
+.setupstep b{display:block;font-size:14.5px} .setupstep .d{font-size:13.5px;color:#4A4033}
+.setupstep input{border:1px solid #CDBF9F;border-radius:6px;padding:7px 9px;font-size:13px;width:100%;margin-top:6px}
+.err{font-family:"SF Mono",Menlo,monospace;font-size:11px;color:#8A2A2A;margin-top:6px;word-break:break-word}
+.zoom{position:fixed;inset:0;background:rgba(5,3,2,.8);display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
+.zoom.on{display:flex} .zoom .z{transform:scale(1.9)} .zoom .z .it{cursor:default;transform:none!important;animation:none}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%) translateY(-16px);opacity:0;background:var(--gold2);color:#1A1A1A;padding:8px 14px;border-radius:9px;font-weight:700;font-size:12.5px;transition:.3s;z-index:60}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="hq">
+  <div class="boardzone">
+    <div class="hqhead">
+      <div class="title">The Lakebase Files · <span>The Launch Night Leak</span></div>
+      <div class="progress" id="progress"></div>
+      <button class="hbtn2" onclick="openBrief()">📖 Case briefing</button>
+      <a class="hbtn2" id="lbLink" target="_blank">🐘 Open Lakebase ↗</a>
+    </div>
+    <div class="telegram"><div class="av">🛡️</div><div class="from">MESSAGE FROM JORDAN VALE · CHIEF SECURITY OFFICER</div><div id="teleText"></div></div>
+    <div class="frame"><div class="cork" id="cork"><svg id="yarn"></svg></div></div>
+  </div>
+  <div class="folder"><div class="fclip"></div>
+    <div class="ftabs"><button data-f="brief">📖 Brief</button><button class="on" data-f="mission">📋 Mission</button><button data-f="clues">🔎 Clues</button><button data-f="how">❔ How</button></div>
+    <div class="paper" id="paper"></div>
+    <div class="foldfoot" id="foot">Vantorix AI · Launch night · 20-21 April</div>
+  </div>
+</div>
+
+<div class="overlay" id="setup"><div class="dossier"><div class="tabt">SETUP · DETECTIVE HQ</div><div class="dpage" id="setupPage" style="height:100%"><p style="font-family:var(--type);margin-top:40px;text-align:center">🔎 Connecting to your Lakebase...</p></div></div></div>
+<div class="overlay off" id="brief"><div class="dossier"><div class="tabt">TOP SECRET · CASE 001</div><div class="dpage" id="dpage"></div>
+  <div class="dnav"><button class="dbtn ghost" id="dBack" onclick="slide(-1)">← Back</button><div class="dots" id="dots"></div><button class="dbtn" id="dNext" onclick="slide(1)">Next →</button></div></div></div>
+<div class="zoom" id="zoom" onclick="this.classList.remove('on')"><div class="z" id="zoomIn"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================== STATIC STORY CONTENT ================== */
+const PEOPLE={"E-1001":["Dev Mehta","Lead ML Engineer","👨‍💻","#3D4F6B","I built ECHO-7. Why would I destroy it?"],
+ "E-1002":["Sofia Reyes","VP Product","👩‍💼","#4E3D6B","This launch was my whole year."],
+ "E-1003":["Liam Chen","DevOps Engineer","🧑‍🔧","#2E4A3D","I was on call. Quiet night, just routine maintenance."],
+ "E-1004":["Aisha Bello","Data Scientist","👩‍🔬","#5A4A2E","I went home at midnight."],
+ "E-1005":["Tom Weller","Co-founder & CTO","🧔","#2E3E5A","I trust my team completely."],
+ "E-1006":["Nia Park","ML Intern","🧑‍🎓","#5A2E36","I don't even have access to that data!"]};
+const SUSPECTS=Object.keys(PEOPLE);
+const EVID=[["employees","Everyone at Vantorix: ID, name, role, access level, laptop","Who's who"],["security_alerts","Automatic alerts from that night, including the leak","Where to start"],["data_assets","Every dataset and model: size, fingerprint, how secret","What leaked"],["access_log","Every file access: which account, which device, when","Who touched it"],["accounts","Logins and password resets","Whose account was used"],["devices","Every laptop and who it belongs to","Which machine"],["chat_messages","About 400 team messages from that night, searchable by meaning","Motives"]];
+let S=null,lastPhase=null,ftab="mission",si=0,seen=new Set(),drawn=new Set(),briefShown=false,lastStage=null;
+
+/* ================== HELPERS ================== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),3000)}
+function copyText(t){const ok=()=>toast("📋 Copied! Paste it into the Lakebase SQL Editor (Cmd+V)");
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+  function fb(){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("Please copy it manually")}a.remove()}}
+function codeBox(q){return `<div class="code"><code>${esc(q)}</code><button class="copy" data-c="${encodeURIComponent(q)}">Copy</button></div>`}
+function wireCopy(root){root.querySelectorAll(".copy[data-c]").forEach(b=>b.onclick=e=>{e.stopPropagation();copyText(decodeURIComponent(b.dataset.c))})}
+function localTime(isoStr,withSec=true){if(!isoStr)return"";const d=new Date(isoStr);return d.toLocaleString([], {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",second:withSec?"2-digit":undefined,timeZoneName:"short"})}
+function badgeHTML(id,extra=""){const p=PEOPLE[id];return `<div class="it badge"><div class="strap"></div><div class="clip"></div><div class="hd">VANTORIX <span>AI</span></div><div class="pp" style="background:linear-gradient(160deg,${p[3]},#151820)">${p[2]}</div><div class="nm">${p[0].toUpperCase()}</div><div class="rl">${p[1]}</div><div class="id">ID ${id}</div><div class="bar"></div>${extra}</div>`}
+function lbLink(){return S&&S.host?S.host:"#"}
+
+/* ================== SETUP SCREEN ================== */
+async function poll(){
+  try{const r=await fetch("/api/state");S=await r.json()}catch(e){return}
+  $("lbLink").href=lbLink();
+  if(S.phase!=="play"){$("setup").classList.remove("off");renderSetup()}
+  else{ if(lastPhase!=="play"){$("setup").classList.add("off");if(!briefShown){briefShown=true;openBrief()}}
+        if(S.stage!==lastStage&&lastStage!==null)toast("🔔 The evidence board has been updated");
+        lastStage=S.stage;render()}
+  lastPhase=S.phase;
+}
+let setupPhase=null;
+function renderSetup(){
+  const ae=document.activeElement;if(ae&&ae.tagName==="INPUT"&&$("setupPage").contains(ae)&&setupPhase===S.phase)return;
+  setupPhase=S.phase;
+  const curMap={find_db:0,grant:1,load_case:1,start_case:3,open_case:4};const cur=curMap[S.phase];
+  const st=(i)=>(cur===1&&(i===1||i===2))?"now":i<cur?"ok":i===cur?"now":"later";
+  const dot=(i,n)=>st(i)==="ok"?"✓":n;
+  let wait="";if(S.phase==="open_case"&&S.generated_at){const left=Math.max(0,60-Math.floor((Date.now()-new Date(S.generated_at))/1000));wait=left>0?`<b style="color:#1D4ED8">⏳ ${left}s</b> until the night is ready...`:`<b style="color:#2F8A4F">Ready!</b> Run this now:`}
+  const uname=localStorage.getItem("lbf_user")||"";
+  $("setupPage").innerHTML=`<div class="kick">GET READY · ABOUT 5 MINUTES</div><h2>Set up your case</h2>
+  <p style="font-size:14.5px">Detective HQ shows your evidence board. The investigation itself happens in <b>Lakebase</b>. Follow these steps once. <a href="${lbLink()}" target="_blank" class="golb" style="margin-left:6px">🐘 Open your workspace ↗</a></p>
+  <div class="setupstep ok"><div class="dot">✓</div><div><b>Detective HQ is running</b><div class="d">You launched the app. Nice!</div></div></div>
+  <div class="setupstep ${st(0)}"><div class="dot">${dot(0,1)}</div><div style="flex:1"><b>Connect to your Lakebase</b><div class="d">${cur>0?"Connected to "+esc(S.db_host||"")+" ("+esc(S.found_via||"")+")":`In Lakebase, open your project → <b>Connect</b> → <b>Parameters only</b> → copy <b>PGHOST</b>. Then your branch's <b>Computes</b> tab → <b>Get ID</b> → <b>Copy resource name</b>.
+     <input id="fHost" placeholder="Host, e.g. ep-xxxx.database....databricks.com"><input id="fEp" placeholder="Endpoint, e.g. projects/.../branches/.../endpoints/..."><div style="margin-top:8px"><button class="golb" onclick="saveConn()">Connect</button></div>`}</div>${cur===0&&S.error?`<div class="err">${esc(S.error)}</div>`:""}</div></div>
+  <div class="setupstep ${st(1)}"><div class="dot">${dot(1,2)}</div><div style="flex:1"><b>Load the case into Lakebase</b><div class="d">${cur>1?"Done.":"Copy the whole setup file, paste it into the Lakebase SQL Editor (branch <b>production</b>, database <b>databricks_postgres</b>) and click <b>Run</b>. Skip this if you already did it."}</div>${cur===1?`<div style="margin-top:8px;display:flex;gap:8px"><button class="golb" onclick="copySetup()">📋 Copy setup file</button><a class="golb" style="background:#4B5563" href="/setup.sql" target="_blank">View file</a></div>`:""}</div></div>
+  <div class="setupstep ${st(2)}"><div class="dot">${dot(2,3)}</div><div style="flex:1"><b>Give Detective HQ permission to read your case</b><div class="d">${cur>1?"Done.":"Then run this in the SQL Editor too. (If you ever run the setup file again, run this again as well.)"}</div>${cur===1?codeBox(S.grant_sql):""}${cur===1&&S.error?`<details style="margin-top:6px"><summary style="font-size:11.5px;color:#7A6A4E;cursor:pointer">Technical details</summary><div class="err">${esc(S.error)}</div></details>`:""}</div></div>
+  <div class="setupstep ${st(3)}"><div class="dot">${dot(3,4)}</div><div style="flex:1"><b>Create your unique case</b><div class="d">${cur>3?"Done.":"Your Community username decides your culprit and clues."}</div>${cur===3?`<input id="fUser" placeholder="Your Community username" value="${esc(uname)}"><div id="scq">${codeBox(`SELECT lumen.start_case('${uname.replace(/'/g,"")||"your_username"}');`)}</div>`:""}</div></div>
+  <div class="setupstep ${st(4)}"><div class="dot">${dot(4,5)}</div><div style="flex:1"><b>Open the case</b><div class="d">${cur===4?wait:"Wait one minute after step 4, then open it."}</div>${cur===4?codeBox("SELECT lumen.open_case();"):""}</div></div>
+  <p style="font-size:12.5px;color:#7A6A4E;margin-top:12px">This screen updates by itself every few seconds.</p>`;
+  wireCopy($("setupPage"));
+  const fu=$("fUser");if(fu)fu.oninput=()=>{const v=fu.value.replace(/'/g,"");localStorage.setItem("lbf_user",v);$("scq").innerHTML=codeBox(`SELECT lumen.start_case('${v||"your_username"}');`);wireCopy($("scq"))};
+}
+async function saveConn(){await fetch("/api/setup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({host:$("fHost").value,endpoint:$("fEp").value})});poll()}
+async function copySetup(){const t=await (await fetch("/setup.sql")).text();copyText(t);toast("📋 Setup file copied. Paste it into the Lakebase SQL Editor and click Run")}
+
+/* ================== BRIEFING ================== */
+function storyHTML(){return `<div class="kick">THE STORY</div><h2>The Launch Night Leak</h2><div class="stampy">URGENT · 06:15 AM</div>
+ <p><b>Vantorix AI</b>, a fast-growing AI startup, is hours away from its biggest moment: the <b>9:00 AM keynote</b> launching its new model, <b>ECHO-7</b>.</p>
+ <p>At <b>3:12 AM</b>, the model's secret training data, "<b>the Crown Jewels</b>", appeared on a public forum for anyone to download. The launch is ruined. The leak came from <b>inside</b>, and whoever did it has wiped their tracks.</p>
+ <p><b>You are the incident investigator.</b> Find out <b>what</b> leaked, <b>who</b> did it, and <b>prove it</b>. Everything that happened that night is stored in the company's <b>Lakebase database</b>. Someone deleted part of it. But Lakebase remembers.</p>`}
+function castHTML(){return `<div class="kick">THE PEOPLE</div><h2>Who's who</h2><p style="font-size:14.5px">Six people were connected to the launch night. Each gave a statement. At least one is lying.</p>
+ <div class="cast"><div class="castc lead"><div class="pp" style="background:#1E2A3C">🛡️</div><div><b>Jordan Vale · your partner</b><div class="r">CHIEF SECURITY OFFICER</div><div class="q">"You dig through the data in Lakebase. I'll pin everything you find to the board."</div></div></div>
+ ${SUSPECTS.map(id=>{const p=PEOPLE[id];return `<div class="castc"><div class="pp" style="background:linear-gradient(160deg,${p[3]},#151820)">${p[2]}</div><div><b>${p[0]}</b><div class="r">${p[1].toUpperCase()} · ${id}</div><div class="q">"${p[4]}"</div></div></div>`}).join("")}</div>`}
+function evidHTML(){return `<div class="kick">WHERE THE EVIDENCE LIVES</div><h2>Your evidence, in Lakebase</h2>
+ <p style="font-size:14.5px">All records are in your <b>Lakebase</b> project: database <code>databricks_postgres</code>, schema (folder) <code>lumen</code>. Open them in the <b>Lakebase SQL Editor</b>. Click <b>Copy</b> to grab a query that shows what's inside.</p>
+ <table class="etable"><tr><th>TABLE</th><th>WHAT'S INSIDE</th><th>HELPS YOU FIND</th><th></th></tr>
+ ${EVID.map(([t,w,h])=>`<tr><td><code>lumen.${t}</code></td><td>${w}</td><td>${h}</td><td><button class="copy" data-c="${encodeURIComponent(`SELECT * FROM lumen.${t} LIMIT 50;`)}">Copy</button></td></tr>`).join("")}</table>`}
+function howHTML(){return `<div class="kick">HOW TO PLAY</div><h2>Two tabs, one case</h2>
+ <div class="hw"><div class="hwbox a"><b>🕵️ Detective HQ (this tab)</b>The story, your mission, riddles and hints. The evidence board fills up as you solve each stage.</div><div class="arr">⇄</div><div class="hwbox b"><b>🐘 Lakebase (another tab)</b>Where the real detective work happens: run queries in the SQL Editor, and rewind time with Branches.</div></div>
+ <ol class="steps"><li>Read your mission in the <b>case folder</b> on the right.</li><li>Click <b>Copy</b> next to a query and paste it into the Lakebase <b>SQL Editor</b>.</li><li>When you know an answer, submit it <b>in Lakebase</b> with <code>lumen.solve(...)</code>.</li><li>Come back here: new evidence appears on the board.</li><li>Stuck? Use the hint buttons: a nudge first, then a bigger hint, then the answer.</li></ol>
+ <p style="font-size:14px;margin-top:10px">Each stage comes with a <b>riddle</b> posted on the Databricks Community. It tells you which Lakebase power you'll need next.</p>`}
+const SLIDES=[storyHTML,castHTML,evidHTML,howHTML];
+function showSlide(){const d=$("dpage");d.innerHTML=SLIDES[si]();d.scrollTop=0;wireCopy(d);$("dots").innerHTML=SLIDES.map((_,i)=>`<i class="${i===si?"on":""}"></i>`).join("");
+  $("dBack").style.visibility=si?"visible":"hidden";$("dNext").textContent=si===SLIDES.length-1?"🔎 Start investigating":"Next →"}
+function slide(n){si+=n;if(si>=SLIDES.length){$("brief").classList.add("off");si=0;render();return}if(si<0)si=0;showSlide()}
+function openBrief(){si=0;$("brief").classList.remove("off");showSlide()}
+
+/* ================== MISSIONS ================== */
+function mission(){
+  const R=S.reveal||{};
+  if(S.closed)return{closed:true};
+  if(S.stage===1)return{title:"Stage 1 · The Leak",riddle:"\"A launch at nine, a leak at three. Find the file that ran away free.\"",steps:[
+    {t:"Open Lakebase → <b>SQL Editor</b> (branch <b>production</b>). Read the night's alerts:",code:"SELECT * FROM lumen.security_alerts ORDER BY alert_time;"},
+    {t:"The 03:12 alert describes the leaked file. Compare it with the company's data assets:",code:"SELECT * FROM lumen.data_assets;"},
+    {t:"Curious who touched it? Check the access log for that asset:",code:"SELECT * FROM lumen.access_log WHERE asset_id = 'A-..' ORDER BY event_time;"},
+    {t:"Report the leaked asset's <b>name</b> in Lakebase:",code:"SELECT lumen.solve(1, 'asset_name');"}],
+    hints:["The alert gives a size AND a fingerprint. Two assets have a similar size, but only one has the same fingerprint.","SELECT * FROM lumen.data_assets WHERE fingerprint = '9f3a7c21';","The leaked file is crown_jewels_v7:\nSELECT lumen.solve(1, 'crown_jewels_v7');"]};
+  if(S.stage===2)return{title:"Stage 2 · The Gap",riddle:"\"What's deleted isn't gone forever. Find the moment before, and branch to remember.\"",steps:[
+    {t:"Look at the access log around the download. Notice the missing time, and the log IDs that skip:",code:"SELECT * FROM lumen.access_log WHERE event_time BETWEEN '2027-04-21 02:45' AND '2027-04-21 03:10' ORDER BY event_time;"},
+    {t:`In Lakebase: <b>Branches → Create branch</b> → name it <code>before-the-cleanup</code> → <b>Past point in time</b>. Choose a time in this window (shown in your time zone):<div class="timebox">🕐 After <b>${localTime(S.generated_at)}</b><br>🕐 Before <b>${localTime(S.started_at)}</b></div>`},
+    {t:"Switch the SQL Editor to your new branch and run the step 1 query again. The deleted rows are back. Which <b>device</b> was used?"},
+    {t:"Switch back to <b>production</b> and report the device:",code:"SELECT lumen.solve(2, 'DEV-LT-..');"}],
+    hints:["Deleted rows still exist in the past. A branch from before the deletion can see them.","If the rows are still missing on your branch, your chosen time was too late. If you get 'schema lumen does not exist', it was too early.","Look for a device_id starting with DEV-LT- on the restored rows. Nia's own laptop is DEV-LT-06, and it isn't that one."]};
+  if(S.stage===3)return{title:"Stage 3 · The Whispers",riddle:"\"Words can hide, but meaning won't. Search for what they mean, not what they wrote.\"",steps:[
+    {t:`The spare laptop <b>${esc(R.spare_device||"")}</b> belongs to nobody. Who had a reason? Search 400 chat messages <b>by meaning</b>:`,code:"SELECT * FROM lumen.search_messages('money for data');"},
+    {t:"Try your own words too: <i>secret deal</i>, <i>delete the logs</i>, <i>new job offer</i>... Messages appear even when they use different words."},
+    {t:"Under the hood, this is <b>pgvector</b> meaning search in Lakebase:",code:"SELECT msg_id, sender_id, message\nFROM lumen.chat_messages\nORDER BY embedding <=> lumen.meaning_vector('paid for the data')\nLIMIT 5;"},
+    {t:"Report the <b>employee ID</b> of the person who was paid:",code:"SELECT lumen.solve(3, 'E-....');"}],
+    hints:["Look at who wrote the closest matches, and to whom. A job offer is not a crime.","Messages sent to an EXTERNAL contact are very interesting.","Join with lumen.employees if you need the employee ID: SELECT * FROM lumen.employees;"]};
+  return{title:"Stage 4 · The Theory",riddle:"\"Test your theory, but keep the scene clean. Make a copy where mistakes can't be seen.\"",steps:[
+    {t:"Your suspect needs to be linked to the spare laptop. The badge data can prove it, but replaying it <b>rewrites the evidence</b>.<div class='warn'>⚠️ Never run the replay on production. Make a branch first.</div>"},
+    {t:"In Lakebase: <b>Branches → Create branch</b> → name it <code>theory</code> → <b>Current data</b>. Switch the SQL Editor to it."},
+    {t:"On the <b>theory</b> branch, replay the night:",code:"SELECT * FROM lumen.replay_night();"},
+    {t:`Find who unlocked <b>${esc(R.spare_device||"the spare laptop")}</b> just before the 02:52 download. Then switch back to <b>production</b> and accuse, with the badge event ID:`,code:"SELECT lumen.accuse('E-....', 'BU-....');"}],
+    hints:["A branch is an instant copy. Whatever the replay changes there, production stays untouched.","There are two unlocks of the spare laptop by the same person. One is at 01:38 (getting ready). Which one lines up with the download?","Accuse the employee from Stage 3, with the BU- event at 02:51."]};
+}
+const TELE={1:"Detective, the Crown Jewels dataset was posted online at 3:12 this morning, six hours before our keynote. Start with the security alerts in Lakebase and find exactly which file leaked.",
+ 2:"The leaked file was downloaded with the intern's account. But Nia swears she never touched it, and the access log has a hole between 02:50 and 03:05. Somebody deleted those rows. Can you bring them back?",
+ 3:"The deleted rows are back: the download came from a SPARE laptop in the server room, not Nia's. Somebody used her account. We need a motive. The team chat might tell us more than they think.",
+ 4:"We have a motive. Now we need proof they were at that laptop. The badge system can replay the night, but it rewrites evidence. Do it on a branch, detective.",
+ 5:"CASE CLOSED. They unlocked the spare laptop, used the intern's account to download the Crown Jewels, sold early access and wiped the logs. They forgot one thing: Lakebase remembers."};
+
+/* ================== BOARD ================== */
+function items(){
+  const R=S.reveal||{},L=[];const st=S.stage;
+  L.push({id:"news",x:36,y:2,rot:-1.2,pin:"blue",html:`<div class="it news"><div class="mast">THE BYTE DAILY · 21 APRIL</div><h2>Vantorix AI's Secret Data Leaked Hours Before Launch</h2><p>The training data behind ECHO-7, the startup's much-hyped new model, appeared on a public forum overnight. The company says its systems were not hacked. Investigators believe the leak came from inside.</p></div>`});
+  L.push({id:"alert",x:2.5,y:4,rot:-2,pin:"red",html:`<div class="it index"><b>🚨 ALERT · 03:12 AM</b>EXTERNAL MONITOR:<br>41.7 GB file posted on a public forum.<br>Fingerprint: 9f3a7c21</div>`});
+  SUSPECTS.forEach((id,i)=>{let ex="";
+    if(st>=2&&id==="E-1006")ex=`<div class="scrib">${S.closed?"FRAMED":"her account?!"}</div>`;
+    if(st>=4&&id===R.herring_id)ex=`<div class="scrib">job offer. not a crime</div>`;
+    if(st>=4&&id===R.culprit_id&&!S.closed)ex=`<div class="scrib">paid!?</div>`;
+    if(S.closed&&id===R.culprit_id)ex=`<div class="circle"></div><div class="scrib">CULPRIT</div>`;
+    L.push({id:"b"+id,x:2.5+i*16.2,y:71,rot:[-2,1.5,-1,2,-1.5,1][i],html:badgeHTML(id,"")+ex,always:true})});
+  if(st>=2){L.push({id:"leak",x:22,y:38,rot:-2,pin:"gold",html:`<div class="it photo"><div class="ph">💾</div><div class="cap">crown_jewels_v7<br><b>41.7 GB · TOP SECRET</b></div></div>`});
+    L.push({id:"nia",x:2.5,y:40,rot:2,pin:"red",html:`<div class="it index"><b>ACCESS LOG · 02:48</b>account: nia.park<br>asset: crown_jewels_v7<br>action: download_started<br>device: unknown (VPN)</div>`})}
+  if(st===2)L.push({id:"env",x:47,y:42,rot:-2,html:`<div class="it envelope"><div class="conf">DELETED LOGS</div><div class="sub">02:50 to 03:05 · wiped by "cleanup"<br>Opens when you rewind time in Lakebase</div><div class="seal"></div></div>`});
+  if(st>=3){const g=R.gap_ids||[];L.push({id:"rec",x:44,y:40,rot:-1.5,pin:"gold",html:`<div class="it printout"><b style="font-size:12px">⏪ RECOVERED FROM THE PAST</b><table><tr><td>${g[0]||""}</td><td>02:52</td><td>download_completed</td></tr><tr class="hit"><td>${g[1]||""}</td><td>02:58</td><td>export_external</td></tr><tr><td>${g[2]||""}</td><td>03:01</td><td>cleanup_config</td></tr></table><div style="margin-top:4px">device: <b>${esc(R.spare_device||"")}</b> (not Nia's)</div></div>`});
+    L.push({id:"dev",x:64,y:5,rot:3,html:`<div class="it sticky"><div class="pin"></div>${esc(R.spare_device||"")} = SPARE laptop in the server room. Assigned to nobody...</div>`})}
+  if(st>=4){const m=(R.motive||[]);L.push({id:"chat",x:78,y:4,rot:2,pin:"red",html:`<div class="it chat"><div class="ch">💬 DM · k.marsh (external)</div>${m.slice(0,2).map(x=>`<div class="bub"><small>${esc(x.who)} · ${esc(x.at)}</small>${esc(x.text)}</div>`).join("")}</div>`})}
+  if(S.closed){L.push({id:"replay",x:79,y:40,rot:-2.5,pin:"gold",html:`<div class="it printout" style="width:clamp(180px,17%,220px)"><b style="font-size:12px">🪪 BADGE REPLAY</b><table><tr><td>01:38</td><td>${esc(R.spare_device||"")}</td><td>unlock</td></tr><tr class="hit"><td>02:51</td><td>${esc(R.spare_device||"")}</td><td>${esc(R.badge_event||"")}</td></tr></table><div style="margin-top:4px">by <b>${esc(R.culprit_name||"")}</b></div></div>`})}
+  if(S.contaminated)L.push({id:"contam",x:62,y:24,rot:-3,html:`<div class="it sticky pink"><div class="pin"></div>⚠️ Evidence on PRODUCTION was rewritten by the replay! (Branch next time.)</div>`});
+  return L;
+}
+const LINKS=[["alert","news"],["leak","alert"],["nia","leak"],["nia","bE-1006"],["env","nia"],["rec","nia"],["dev","rec"],["chat","dev"],["replay","dev"]];
+function culpritLinks(){const R=S.reveal||{};const out=[];if(S.stage>=4&&R.culprit_id)out.push(["chat","b"+R.culprit_id]);if(S.closed&&R.culprit_id)out.push(["replay","b"+R.culprit_id]);return out}
+function renderBoard(){
+  const cork=$("cork");cork.querySelectorAll(".slot,.bigstamp").forEach(n=>n.remove());
+  items().forEach(it=>{const d=document.createElement("div");d.className="slot";d.id="i-"+it.id;d.style.cssText=`position:absolute;left:${it.x}%;top:${it.y}%;z-index:2`;
+    d.innerHTML=it.html;const el=d.firstElementChild;el.style.setProperty("--rot",`rotate(${it.rot}deg)`);el.style.transform=`rotate(${it.rot}deg)`;
+    if(it.pin)el.insertAdjacentHTML("afterbegin",`<div class="pin ${it.pin==="red"?"":it.pin}"></div>`);
+    if(!seen.has(it.id)&&!it.always)el.classList.add("fresh");seen.add(it.id);
+    el.onclick=()=>{$("zoomIn").innerHTML=d.innerHTML;$("zoom").classList.add("on")};cork.appendChild(d)});
+  if(S.stage>=2&&!S.closed){const s=document.createElement("div");s.className="bigstamp ok";s.textContent=`STAGE ${S.stage-1} · SOLVED`;s.style.cssText="left:56%;top:31%;transform:rotate(-8deg);--from:rotate(-8deg)";cork.appendChild(s)}
+  if(S.closed){const s=document.createElement("div");s.className="bigstamp closed";s.textContent="CASE CLOSED";cork.appendChild(s)}
+  requestAnimationFrame(()=>{drawYarn();setTimeout(drawYarn,650)});
+}
+function anchor(id,cr){const n=$("i-"+id);if(!n)return null;const r=n.firstElementChild.getBoundingClientRect();return[r.left+r.width/2-cr.left,r.top+4-cr.top]}
+function drawYarn(){const cr=$("cork").getBoundingClientRect(),svg=$("yarn");svg.innerHTML="";
+  [...LINKS,...culpritLinks()].forEach(([a,b])=>{const A=anchor(a,cr),B=anchor(b,cr);if(!A||!B)return;const sag=30+Math.abs(A[0]-B[0])*.08;
+    const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",`M${A[0]},${A[1]} Q${(A[0]+B[0])/2},${Math.max(A[1],B[1])+sag} ${B[0]},${B[1]}`);p.setAttribute("class","yarn");svg.appendChild(p);
+    const k=a+"-"+b;if(!drawn.has(k)){p.style.setProperty("--len",p.getTotalLength());p.classList.add("draw");drawn.add(k)}})}
+
+/* ================== FOLDER ================== */
+function renderFolder(){
+  const p=$("paper");const R=S.reveal||{};
+  if(ftab==="brief"){p.innerHTML=storyHTML()+"<hr style='border:none;border-top:1px dashed #E1D7C2;margin:16px 0'>"+castHTML()+"<hr style='border:none;border-top:1px dashed #E1D7C2;margin:16px 0'>"+evidHTML();
+    p.querySelectorAll("h2").forEach(h=>h.style.fontSize="20px");p.querySelectorAll(".cast").forEach(c=>c.style.gridTemplateColumns="1fr");p.querySelectorAll(".castc.lead").forEach(c=>c.style.gridColumn="auto");wireCopy(p);return}
+  if(ftab==="how"){p.innerHTML=howHTML();p.querySelectorAll("h2").forEach(h=>h.style.fontSize="20px");p.querySelector(".hw").style.gridTemplateColumns="1fr";p.querySelector(".arr").textContent="⇅";return}
+  if(ftab==="clues"){const c=[[true,"🚨 03:12: a 41.7 GB file (fingerprint 9f3a7c21) leaked online"],[S.stage>=2,"💾 It was crown_jewels_v7, ECHO-7's training data"],[S.stage>=2,"🧑‍🎓 Downloaded with intern Nia Park's account at 02:48"],[S.stage>=3,"⏪ Recovered deleted logs: it came from spare laptop "+(R.spare_device||"")],[S.stage>=4,"💬 Someone was paid for 'early access' by an external contact"],[S.closed,"🪪 Badge replay: "+(R.culprit_name||"")+" unlocked the spare laptop at 02:51"],[S.contaminated,"⚠️ The replay ran on production and rewrote the evidence"]];
+    p.innerHTML=`<div class="mh"><b>Clues collected</b></div><div class="cluelist">${c.filter(x=>x[0]).map(x=>`<div>${esc(x[1])}</div>`).join("")}</div>`;return}
+  const m=mission();
+  if(m.closed){p.innerHTML=`<div class="closedbox"><div style="font-size:44px">🏅</div><div style="font-family:var(--type);font-size:20px;font-weight:700">Case closed, detective ${esc(S.username||"")}</div><p>You traced the leak to <b>${esc(R.culprit_name||"")}</b> using Lakebase <b>point-in-time branching</b>, <b>meaning search</b> and a <b>what-if branch</b>.</p><div class="proof">${esc(R.proof||"")}</div><p style="font-size:12.5px;color:#6B5A3E">Submit this proof code on the challenge form, then share your "How I cracked it" post on the Databricks Community.</p>${S.contaminated?'<div class="warn">Your code ends in -C because the replay ran on production. Next time, use a branch!</div>':""}<p style="font-size:12px;color:#6B5A3E">Wrong answers: ${S.wrong} · Hints used: ${S.hints}</p></div>`;return}
+  let h=`<div class="mh"><b>${m.title}</b><a class="golb" href="${lbLink()}" target="_blank">Open Lakebase ↗</a></div><div class="riddle">📜 ${m.riddle}<small>Riddle posted on the Community</small></div>`;
+  h+=`<ol class="steps">${m.steps.map(s=>`<li>${s.t}${s.code?codeBox(s.code):""}</li>`).join("")}</ol>`;
+  h+=`<div class="hints">${["💡 Nudge","🧩 Bigger hint","✅ Show me"].map((t,i)=>`<button class="hint" data-h="${i}">${t}</button>`).join("")}</div><div class="hintbox" id="hb"></div>`;
+  p.innerHTML=h;wireCopy(p);
+  p.querySelectorAll(".hint").forEach(b=>b.onclick=()=>{const hb=$("hb");hb.style.display="block";hb.textContent=m.hints[+b.dataset.h]});
+}
+document.querySelectorAll(".ftabs button").forEach(b=>b.onclick=()=>{ftab=b.dataset.f;document.querySelectorAll(".ftabs button").forEach(x=>x.classList.toggle("on",x===b));renderFolder()});
+function renderProgress(){const s=S.stage,cl=S.closed;const st=[["1 · LEAK",1],["2 · GAP",2],["3 · WHISPERS",3],["4 · THEORY",4]];
+  $("progress").innerHTML=st.map(([t,n])=>`<span class="stamp-mini ${cl||s>n?"done":s===n?"cur":""}">${cl||s>n?"✓ ":""}${t}</span>`).join("")}
+let teleKey=null;
+function tele(){const k=S.closed?5:S.stage;if(teleKey===k)return;teleKey=k;const el=$("teleText"),txt=TELE[k]||"";el.textContent="";let i=0;clearInterval(el._t);el._t=setInterval(()=>{el.textContent+=txt[i++]||"";if(i>=txt.length)clearInterval(el._t)},13)}
+let renderedKey="";
+function render(){if(!S||S.phase!=="play")return;const key=JSON.stringify([S.stage,S.closed,S.contaminated,ftab]);
+  renderProgress();tele();if(key!==renderedKey){renderedKey=key;renderBoard();renderFolder()}
+  $("foot").textContent=`Vantorix AI · Launch night · Detective: ${S.username||""}`}
+addEventListener("resize",drawYarn);
+poll();setInterval(poll,4000);setInterval(()=>{if(S&&S.phase==="open_case")renderSetup()},1000);
+</script>
+</body>
+</html>
