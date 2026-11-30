@@ -1,0 +1,3 @@
+flask
+psycopg[binary]
+databricks-sdk>=0.81.0

@@ -1,0 +1,4 @@
+command: ['python', 'app.py']
+env:
+  - name: PGDATABASE
+    value: 'databricks_postgres'
