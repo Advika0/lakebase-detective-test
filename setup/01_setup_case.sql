@@ -351,16 +351,16 @@ BEGIN
   IF p_stage <> st.stage THEN RETURN 'You are on Stage ' || st.stage || '. Use: SELECT lumen.solve(' || st.stage || ', ''answer'');'; END IF;
   IF p_stage = 1 THEN
     IF a IN ('CROWN_JEWELS_V7','A-06') THEN UPDATE lumen_engine.state SET s1_at = now(), stage = 2;
-      RETURN '✅ STAGE 1 SOLVED · The leaked file is crown_jewels_v7, ECHO-7''s secret training dataset.' || chr(10) || 'The access log says it was downloaded by... the intern, nia.park?' || chr(10) || '⬅️ Go back to Detective HQ: new evidence is on your board.'; END IF;
+      RETURN '✅ STAGE 1 SOLVED · The leaked file is crown_jewels_v7, ECHO-7''s secret training dataset.' || chr(10) || 'The access log says it was downloaded by... the intern, nia.park?' || chr(10) || '⬅️ Go back to Detective HQ: new evidence is on your board.' || chr(10) || '(Board not updating? You probably ran this on a branch: switch to production and run it again.)'; END IF;
     IF a IN ('ECHO7_WEIGHTS_V7','A-05') THEN UPDATE lumen_engine.state SET wrong_answers = wrong_answers + 1; RETURN '❌ Close! Similar size, but check the FINGERPRINT in the alert.'; END IF;
   ELSIF p_stage = 2 THEN
     IF a = ci.spare_device THEN UPDATE lumen_engine.state SET s2_at = now(), stage = 3;
-      RETURN '✅ STAGE 2 SOLVED · The deleted records show the download came from ' || ci.spare_device || ', a spare laptop in the server room.' || chr(10) || 'Nia''s own laptop is DEV-LT-06. Somebody else used her account.' || chr(10) || '⬅️ Go back to Detective HQ: new evidence is on your board.'; END IF;
+      RETURN '✅ STAGE 2 SOLVED · The deleted records show the download came from ' || ci.spare_device || ', a spare laptop in the server room.' || chr(10) || 'Nia''s own laptop is DEV-LT-06. Somebody else used her account.' || chr(10) || '⬅️ Go back to Detective HQ: new evidence is on your board.' || chr(10) || '(Board not updating? You probably ran this on a branch: switch to production and run it again.)'; END IF;
     IF a LIKE 'DEV-LT-%' THEN UPDATE lumen_engine.state SET wrong_answers = wrong_answers + 1; RETURN '❌ That laptop was not in the deleted records. Are you looking at the restored branch?'; END IF;
   ELSIF p_stage = 3 THEN
     IF a = ci.culprit_id OR lower(trim(p_answer)) = (SELECT lower(name) FROM lumen.employees WHERE employee_id = ci.culprit_id) THEN
       UPDATE lumen_engine.state SET s3_at = now(), stage = 4;
-      RETURN '✅ STAGE 3 SOLVED · Someone was promised money for "early access". Now prove they used that laptop.' || chr(10) || '⬅️ Go back to Detective HQ: new evidence is on your board.'; END IF;
+      RETURN '✅ STAGE 3 SOLVED · Someone was promised money for "early access". Now prove they used that laptop.' || chr(10) || '⬅️ Go back to Detective HQ: new evidence is on your board.' || chr(10) || '(Board not updating? You probably ran this on a branch: switch to production and run it again.)'; END IF;
     IF a = ci.herring_id OR a = 'AISHA BELLO' THEN UPDATE lumen_engine.state SET wrong_answers = wrong_answers + 1; RETURN '🤔 A job offer is not a crime. Who was talking about being PAID for something?'; END IF;
   ELSE RETURN 'Stage 4 is solved with lumen.accuse(...).';
   END IF;
@@ -401,7 +401,7 @@ BEGIN
   IF ev <> ci.badge_key THEN UPDATE lumen_engine.state SET wrong_answers = wrong_answers + 1; RETURN '🤔 Right person, but that badge event does not prove it. Use the unlock of ' || ci.spare_device || ' just before 02:52.'; END IF;
   UPDATE lumen_engine.state SET closed_at = now(), stage = 5;
   RETURN '⚖️ CASE CLOSED · ' || (SELECT name FROM lumen.employees WHERE employee_id = ci.culprit_id) || ' unlocked the spare laptop at 02:51, used the intern''s reset account to download' || chr(10)
-      || 'the Crown Jewels, sold early access, and wiped the logs. But Lakebase remembered.' || chr(10) || '🏅 Your proof code: ' || lumen.proof() || chr(10) || '⬅️ Go back to Detective HQ to see your case closed.';
+      || 'the Crown Jewels, sold early access, and wiped the logs. But Lakebase remembered.' || chr(10) || '🏅 Your proof code: ' || lumen.proof() || chr(10) || '⬅️ Go back to Detective HQ to see your case closed.' || chr(10) || '(Board not updating? You probably ran this on a branch: switch to production and run it again.)';
 END $fn$;
 
 

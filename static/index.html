@@ -146,6 +146,8 @@ button{font-family:inherit}
 .err{font-family:"SF Mono",Menlo,monospace;font-size:11px;color:#8A2A2A;margin-top:6px;word-break:break-word}
 .dclose{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:none;background:rgba(42,33,23,.12);color:#2A2117;font-size:16px;font-weight:800;cursor:pointer;z-index:2}
 .dclose:hover{background:rgba(42,33,23,.25)}
+.switch{background:#FDECEC;border:2px solid #B3242B;border-radius:8px;padding:10px 12px;font-size:13.5px;line-height:1.5;color:#5B1A1A;animation:fadein .4s ease}
+.switch u{text-decoration-thickness:2px}
 .irl{margin-top:12px;background:#ECF6F0;border:1px solid #BFE0CC;border-left:4px solid #2F8A4F;border-radius:6px;padding:10px 12px;font-size:13px;line-height:1.55;color:#1F3A2A}
 .irl b:first-child{display:block;margin-bottom:3px;color:#1E5A40}
 .irl code{font-family:"SF Mono",Menlo,monospace;font-size:11.5px;background:#DDEFE4;padding:1px 5px;border-radius:4px}
@@ -398,7 +400,8 @@ function mission(){
     {t:"Switch the SQL Editor to your new branch and run your step 1 query again. The deleted rows are back. Which <b>device</b> was used?"},
     {t:"Optional: whose password was reset that night, and how?",ing:"Table <code>lumen.accounts</code> · column <code>last_password_reset</code>",rid:"s2b",q:"SELECT * FROM lumen.accounts ORDER BY last_password_reset DESC NULLS LAST;"},
     {t:"Optional: who does that device belong to?",ing:"Table <code>lumen.devices</code> · column <code>device_id</code>",rid:"s2c",q:"SELECT * FROM lumen.devices WHERE device_id = 'DEV-LT-..';"},
-    {t:"Switch back to <b>production</b> and submit the device:",cmd:"SELECT lumen.solve(2, 'DEV-LT-..');",prod:true}],
+    {t:"<div class='switch'>🚨 <b>Switch the SQL Editor back to the <u>production</u> branch now.</b> Your case lives on production: answers given on a branch don't count.</div>"},
+    {t:"On <b>production</b>, submit the device:",cmd:"SELECT lumen.solve(2, 'DEV-LT-..');",prod:true}],
     hints:["Deleted rows still exist in the past. A branch from before the deletion can still see them.","Rows still missing on your branch? Your time was too late. 'schema lumen does not exist'? Too early. The device starts with DEV-LT- and is not Nia's own laptop (DEV-LT-06)."]};
   if(S.stage===3)return{title:"Stage 3 · The Whispers",riddle:"\"Words can hide, but meaning won't. Search for what they mean, not what they wrote.\"",docs:["ext"],irl:`Apps use <b>pgvector</b> for search by meaning: support tickets, product search, and AI chatbots that look up company knowledge. In a real system, an AI embedding model turns each text into hundreds or thousands of numbers. This case uses a simplified 8-number version, but the SQL (<code>ORDER BY embedding &lt;=&gt; ...</code>) is exactly the same.`,steps:[
     {t:`The spare laptop <b>${esc(R.spare_device||"")}</b> belongs to nobody. Who had a reason? Search 400 chat messages <b>by meaning</b>, with your own words. Think about what someone leaking data might talk about:`,cmd:"SELECT * FROM lumen.search_messages('your words here');"},
@@ -412,7 +415,8 @@ function mission(){
     {t:"In Lakebase: <b>Branches → Create branch</b> → name it <code>theory</code> → <b>Current data</b>. Switch the SQL Editor to it."},
     {t:"On the <b>theory</b> branch only, replay the night:",cmd:"SELECT * FROM lumen.replay_night();"},
     {t:`Too many rows? Show only the unlocks of <b>${esc(R.spare_device||"the spare laptop")}</b>.`,ing:"Filter the replay with <code>WHERE device_id = '...'</code>",rid:"s4a",q:"SELECT * FROM lumen.replay_night()\nWHERE device_id = 'DEV-LT-..';"},
-    {t:"Switch back to <b>production</b> and accuse: the employee ID plus the badge event that proves it.",cmd:"SELECT lumen.accuse('E-....', 'BU-....');",prod:true}],
+    {t:"<div class='switch'>🚨 <b>Switch the SQL Editor back to the <u>production</u> branch now.</b> Your case lives on production: answers given on a branch don't count.</div>"},
+    {t:"On <b>production</b>, accuse: the employee ID plus the badge event that proves it.",cmd:"SELECT lumen.accuse('E-....', 'BU-....');",prod:true}],
     hints:["A branch is an instant copy. Whatever the replay changes there, production stays untouched.","The same person unlocked the spare laptop twice. The proof is the unlock right before the 02:52 download."]};
 }
 const TELE={1:"Detective, the Crown Jewels dataset was posted online at 3:12 this morning, six hours before our keynote. Start with the security alerts in Lakebase and find exactly which file leaked.",
