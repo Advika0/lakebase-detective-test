@@ -74,7 +74,6 @@ button{font-family:inherit}
 /* folder */
 .folder{width:400px;flex:none;position:relative;margin-top:30px;background:linear-gradient(170deg,#E9C98E,#D9B272);border-radius:4px 14px 6px 6px;box-shadow:0 26px 50px rgba(0,0,0,.65);display:flex;flex-direction:column;color:#2E2213}
 .folder::before{content:"CASE 001";position:absolute;top:-28px;left:18px;height:30px;padding:6px 18px 0;background:#E9C98E;border-radius:10px 10px 0 0;font-family:var(--type);font-weight:700;letter-spacing:.14em;font-size:13px;color:#6B4E22}
-.fclip{position:absolute;top:-16px;right:40px;width:22px;height:58px;border:4px solid #9AA3AD;border-radius:12px;z-index:3}
 .ftabs{display:flex;gap:4px;margin:12px 14px 0}
 .ftabs button{flex:1;border:none;background:rgba(255,255,255,.25);color:#5A4520;padding:7px;border-radius:6px 6px 0 0;font-size:12px;font-weight:700;cursor:pointer}
 .ftabs button.on{background:#FFFDF6;color:#2E2213}
@@ -163,7 +162,7 @@ button{font-family:inherit}
     <div class="telegram"><div class="av">🛡️</div><div class="from">MESSAGE FROM JORDAN VALE · CHIEF SECURITY OFFICER</div><div id="teleText"></div></div>
     <div class="frame"><div class="cork" id="cork"><svg id="yarn"></svg></div></div>
   </div>
-  <div class="folder"><div class="fclip"></div>
+  <div class="folder">
     <div class="ftabs"><button data-f="brief">📖 Brief</button><button class="on" data-f="mission">📋 Mission</button><button data-f="clues">🔎 Clues</button><button data-f="how">❔ How</button></div>
     <div class="paper" id="paper"></div>
     <div class="foldfoot" id="foot">Vantorix AI · Launch night · 20-21 April</div>
@@ -365,7 +364,14 @@ function renderFolder(){
     p.innerHTML=`<div class="mh"><b>Clues collected</b></div><div class="cluelist">${c.filter(x=>x[0]).map(x=>`<div>${esc(x[1])}</div>`).join("")}</div>`;return}
   const m=mission();
   if(m.closed){p.innerHTML=`<div class="closedbox"><div style="font-size:44px">🏅</div><div style="font-family:var(--type);font-size:20px;font-weight:700">Case closed, detective ${esc(S.username||"")}</div><p>You traced the leak to <b>${esc(R.culprit_name||"")}</b> using Lakebase <b>point-in-time branching</b>, <b>meaning search</b> and a <b>what-if branch</b>.</p><div class="proof">${esc(R.proof||"")}</div><p style="font-size:13px;color:#3A2E1C;text-align:left;background:#F3E8CC;border-radius:6px;padding:10px 12px"><b>✍️ Your last mission:</b> submit this proof code on the challenge form, then share on the Databricks Community <b>what YOU learned about Lakebase</b>, in your own words. What surprised you? Where did you get stuck? Nobody is judging your writing. Real experiences help other learners far more than polished AI text.</p>
- <p style="font-size:12.5px;color:#3A2E1C;text-align:left">🎓 <b>Know Databricks well?</b> Join the <b>Lakebase Mentors</b> track: build a hands-on Lakebase resource for new learners, based on a real challenge.</p>${S.contaminated?'<div class="warn">Your code ends in -C because the replay ran on production. Next time, use a branch!</div>':""}<p style="font-size:12px;color:#6B5A3E">Wrong answers: ${S.wrong} · Code reveals used: ${revealed().length} of ${REVEAL_LIMIT}</p></div>`;return}
+ <p style="font-size:12.5px;color:#3A2E1C;text-align:left">🎓 <b>Know Databricks well?</b> Join the <b>Lakebase Mentors</b> track: build a hands-on Lakebase resource for new learners, based on a real challenge.</p>${S.contaminated?'<div class="warn">Your code ends in -C because the replay ran on production. Next time, use a branch!</div>':""}<p style="font-size:12px;color:#6B5A3E">Wrong answers: ${S.wrong} · Code reveals used: ${revealed().length} of ${REVEAL_LIMIT}</p>
+ <details style="text-align:left;margin-top:10px;border-top:1px dashed #E1D7C2;padding-top:10px"><summary style="cursor:pointer;font-weight:700;color:#1D4ED8">🔄 Start a new case</summary>
+ <ol class="steps" style="margin-top:8px">
+  <li>Copy the setup file: <div style="margin-top:6px"><button class="golb" onclick="copySetup()">📋 Copy setup file</button></div></li>
+  <li>Clear the Lakebase SQL Editor (branch <b>production</b>), paste it there and click <b>Run</b>. ⚠️ This erases your current case.</li>
+  <li>Come back here: the setup checklist appears. Run the permission SQL again, then create and open your new case.</li>
+  <li>Optional: in Lakebase → <b>Branches</b>, delete your old <code>before-the-cleanup</code> and <code>theory</code> branches so you can reuse the names.</li>
+ </ol></details></div>`;return}
   let h=`<div class="mh"><b>${m.title}</b><a class="golb" href="${lbLink()}" target="_blank">Open Lakebase ↗</a></div><div class="riddle">📜 ${m.riddle}<small>Riddle posted on the Community</small></div>`;
   h+=`<div style="text-align:right;margin:-4px 0 6px"><span class="revcount">🔒 Code reveals left for the whole case: <b>${revLeft()} of ${REVEAL_LIMIT}</b></span></div>`;
   h+=`<ol class="steps">${m.steps.map(s=>`<li>${s.t}${s.ing?`<span class="ingr">🧩 ${s.ing}</span>`:""}${s.rid?revealBox(s.rid,s.q):""}${s.cmd?codeBox(s.cmd):""}${s.prod?`<div class="prodnote">⚠️ Answers only count on the production branch.</div>`:""}</li>`).join("")}</ol>`;
