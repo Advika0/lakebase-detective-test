@@ -12,16 +12,18 @@
 --  All companies, people and data in this case are fictional.
 -- =====================================================================
 
-SET client_min_messages = warning;   -- hide harmless 'does not exist, skipping' notices
+-- Everything below runs as ONE block, so the SQL Editor shows just 2 results.
+DO $setup$
+BEGIN
+PERFORM set_config('client_min_messages', 'warning', true);   -- hide harmless 'does not exist, skipping' notices
+
 DROP SCHEMA IF EXISTS lumen CASCADE;
 DROP SCHEMA IF EXISTS lumen_engine CASCADE;
 CREATE SCHEMA lumen;          -- the evidence: explore this
 CREATE SCHEMA lumen_engine;   -- the game engine: no need to look here
 
 -- Meaning search (pgvector) if available; otherwise a built-in fallback
-DO $$ BEGIN
-  BEGIN CREATE EXTENSION IF NOT EXISTS vector; EXCEPTION WHEN OTHERS THEN NULL; END;
-END $$;
+BEGIN CREATE EXTENSION IF NOT EXISTS vector; EXCEPTION WHEN OTHERS THEN NULL; END;
 
 -- ---------------------------------------------------------------------
 --  EVIDENCE TABLES (filled by lumen.start_case)
@@ -402,5 +404,7 @@ BEGIN
       || 'the Crown Jewels, sold early access, and wiped the logs. But Lakebase remembered.' || chr(10) || '🏅 Your proof code: ' || lumen.proof() || chr(10) || '⬅️ Go back to Detective HQ to see your case closed.';
 END $fn$;
 
-RESET client_min_messages;
+
+END $setup$;
+
 SELECT '✅ Vantorix AI is ready. ⬅️ Go back to Detective HQ for your next step.' AS next_step;
