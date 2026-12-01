@@ -144,6 +144,11 @@ button{font-family:inherit}
 .setupstep b{display:block;font-size:14.5px} .setupstep .d{font-size:13.5px;color:#4A4033}
 .setupstep input{border:1px solid #CDBF9F;border-radius:6px;padding:7px 9px;font-size:13px;width:100%;margin-top:6px}
 .err{font-family:"SF Mono",Menlo,monospace;font-size:11px;color:#8A2A2A;margin-top:6px;word-break:break-word}
+.dclose{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:none;background:rgba(42,33,23,.12);color:#2A2117;font-size:16px;font-weight:800;cursor:pointer;z-index:2}
+.dclose:hover{background:rgba(42,33,23,.25)}
+.irl{margin-top:12px;background:#ECF6F0;border:1px solid #BFE0CC;border-left:4px solid #2F8A4F;border-radius:6px;padding:10px 12px;font-size:13px;line-height:1.55;color:#1F3A2A}
+.irl b:first-child{display:block;margin-bottom:3px;color:#1E5A40}
+.irl code{font-family:"SF Mono",Menlo,monospace;font-size:11.5px;background:#DDEFE4;padding:1px 5px;border-radius:4px}
 /* riddle pop-up */
 #riddle .dossier{width:min(640px,92vw);height:auto;text-align:center;padding:26px}
 #riddle .dpage{height:auto;padding:30px 34px 26px}
@@ -224,7 +229,7 @@ button{font-family:inherit}
 </div>
 
 <div class="overlay" id="setup"><div class="dossier"><div class="tabt">SETUP · DETECTIVE HQ</div><div class="dpage" id="setupPage"><p style="font-family:var(--type);margin-top:40px;text-align:center">🔎 Connecting to your Lakebase...</p></div></div></div>
-<div class="overlay off" id="brief"><div class="dossier"><div class="tabt">TOP SECRET · CASE 001</div><div class="dpage" id="dpage"></div>
+<div class="overlay off" id="brief"><div class="dossier"><div class="tabt">TOP SECRET · CASE 001</div><button class="dclose" onclick="closeBrief()" title="Close the briefing">✕</button><div class="dpage" id="dpage"></div>
   <div class="dnav"><button class="dbtn ghost" id="dBack" onclick="slide(-1)">← Back</button><div class="dots" id="dots"></div><button class="dbtn" id="dNext" onclick="slide(1)">Next →</button></div></div></div>
 <div class="overlay off" id="riddle"><div class="dossier"><div class="tabt">NEW RIDDLE</div><div class="dpage" id="riddlePage"></div></div></div>
 <div class="zoom" id="zoom" onclick="this.classList.remove('on')"><div class="z" id="zoomIn"></div></div>
@@ -278,7 +283,7 @@ async function poll(){
   try{const r=await fetch("/api/state");S=await r.json()}catch(e){return}
   $("lbLink").href=lbLink();
   if(S.phase!=="play"){$("setup").classList.remove("off");renderSetup()}
-  else{ if(lastPhase!=="play"){$("setup").classList.add("off");if(!briefShown){briefShown=true;openBrief()}}
+  else{ if(lastPhase!=="play"){$("setup").classList.add("off");const bk="lbf_brief_"+(S.username||"").toLowerCase();if(!briefShown&&!localStorage.getItem(bk)){briefShown=true;localStorage.setItem(bk,"1");openBrief()}}
         if(S.stage!==lastStage&&lastStage!==null)toast("🔔 The evidence board has been updated");
         lastStage=S.stage;render()}
   lastPhase=S.phase;
@@ -373,6 +378,7 @@ const SLIDES=[storyHTML,castHTML,evidHTML,howHTML];
 function showSlide(){const d=$("dpage");d.innerHTML=SLIDES[si]();d.scrollTop=0;wireCopy(d);$("dots").innerHTML=SLIDES.map((_,i)=>`<i class="${i===si?"on":""}"></i>`).join("");
   $("dBack").style.visibility=si?"visible":"hidden";$("dNext").textContent=si===SLIDES.length-1?"🔎 Start investigating":"Next →"}
 function slide(n){si+=n;if(si>=SLIDES.length){$("brief").classList.add("off");si=0;render();return}if(si<0)si=0;showSlide()}
+function closeBrief(){$("brief").classList.add("off");si=0;render()}
 function openBrief(){si=0;$("brief").classList.remove("off");showSlide()}
 
 /* ================== MISSIONS ================== */
@@ -380,13 +386,13 @@ function mission(){
   const R=S.reveal||{};
   if(S.closed)return{closed:true};
   const PROD="⚠️ Answers only count on the production branch.";
-  if(S.stage===1)return{title:"Stage 1 · The Leak",riddle:"\"A launch at nine, a leak at three. Find the file that ran away free.\"",docs:["editor"],steps:[
+  if(S.stage===1)return{title:"Stage 1 · The Leak",riddle:"\"A launch at nine, a leak at three. Find the file that ran away free.\"",docs:["editor"],irl:`Security teams start a data-leak investigation exactly like this: read the alerts, match the leaked file's <b>fingerprint</b> (a unique checksum of the file) against the company's list of data assets, then check who accessed it. Lakebase is standard Postgres, so the SQL you write here works the same at work.`,steps:[
     {t:"Open the <b>Lakebase SQL Editor</b> (branch <b>production</b>). Read every security alert from that night, oldest first.",ing:"Table <code>lumen.security_alerts</code> · sort by <code>alert_time</code>",rid:"s1a",q:"SELECT * FROM lumen.security_alerts ORDER BY alert_time;"},
     {t:"The 03:12 alert describes the leaked file. Find the data asset with the <b>same fingerprint</b>.",ing:"Table <code>lumen.data_assets</code> · column <code>fingerprint</code>",rid:"s1b",q:"SELECT * FROM lumen.data_assets\nWHERE fingerprint = 'paste_the_fingerprint_here';"},
     {t:"Optional: who touched that asset? Check the access log for it.",ing:"Table <code>lumen.access_log</code> · column <code>asset_id</code>",rid:"s1c",q:"SELECT * FROM lumen.access_log\nWHERE asset_id = 'A-..'\nORDER BY event_time;"},
     {t:"Submit the leaked asset's <b>name</b> (not its ID):",cmd:"SELECT lumen.solve(1, 'asset_name');",prod:true}],
     hints:["Two assets have almost the same size. Only one has the same fingerprint as the 03:12 alert.","Find the data_assets row whose fingerprint matches the alert, and submit its name, not its asset ID."]};
-  if(S.stage===2)return{title:"Stage 2 · The Gap",riddle:"\"What's deleted isn't gone forever. Find the moment before, and branch to remember.\"",docs:["pitr","branches"],steps:[
+  if(S.stage===2)return{title:"Stage 2 · The Gap",riddle:"\"What's deleted isn't gone forever. Find the moment before, and branch to remember.\"",docs:["pitr","branches"],irl:`Someone ran a <code>DELETE</code> without a <code>WHERE</code> at 10:23? Create a branch from <b>10:22</b>, find the lost rows there, and copy them back to production. This works anywhere inside your project's <b>restore window</b>. Good to know: deleting a <b>branch</b> is permanent, while a deleted <b>project</b> can be recovered for 7 days.`,steps:[
     {t:"Look at the access log between 02:45 and 03:10. Notice the missing time, and the log IDs that skip.",ing:"Table <code>lumen.access_log</code> · column <code>event_time</code> · the night is <code>2027-04-21</code> · try <code>BETWEEN</code>",rid:"s2a",q:"SELECT * FROM lumen.access_log\nWHERE event_time BETWEEN '2027-04-21 02:45' AND '2027-04-21 03:10'\nORDER BY event_time;"},
     {t:`In Lakebase: <b>Branches → Create branch</b> → name it <code>before-the-cleanup</code> → <b>Past point in time</b>. Choose a time in this window (shown in your time zone):<div class="timebox">🕐 After <b>${localTime(S.generated_at)}</b><br>🕐 Before <b>${localTime(S.started_at)}</b></div>`},
     {t:"Switch the SQL Editor to your new branch and run your step 1 query again. The deleted rows are back. Which <b>device</b> was used?"},
@@ -394,14 +400,14 @@ function mission(){
     {t:"Optional: who does that device belong to?",ing:"Table <code>lumen.devices</code> · column <code>device_id</code>",rid:"s2c",q:"SELECT * FROM lumen.devices WHERE device_id = 'DEV-LT-..';"},
     {t:"Switch back to <b>production</b> and submit the device:",cmd:"SELECT lumen.solve(2, 'DEV-LT-..');",prod:true}],
     hints:["Deleted rows still exist in the past. A branch from before the deletion can still see them.","Rows still missing on your branch? Your time was too late. 'schema lumen does not exist'? Too early. The device starts with DEV-LT- and is not Nia's own laptop (DEV-LT-06)."]};
-  if(S.stage===3)return{title:"Stage 3 · The Whispers",riddle:"\"Words can hide, but meaning won't. Search for what they mean, not what they wrote.\"",docs:["ext"],steps:[
+  if(S.stage===3)return{title:"Stage 3 · The Whispers",riddle:"\"Words can hide, but meaning won't. Search for what they mean, not what they wrote.\"",docs:["ext"],irl:`Apps use <b>pgvector</b> for search by meaning: support tickets, product search, and AI chatbots that look up company knowledge. In a real system, an AI embedding model turns each text into hundreds or thousands of numbers. This case uses a simplified 8-number version, but the SQL (<code>ORDER BY embedding &lt;=&gt; ...</code>) is exactly the same.`,steps:[
     {t:`The spare laptop <b>${esc(R.spare_device||"")}</b> belongs to nobody. Who had a reason? Search 400 chat messages <b>by meaning</b>, with your own words. Think about what someone leaking data might talk about:`,cmd:"SELECT * FROM lumen.search_messages('your words here');"},
     {t:"Under the hood, this is <b>pgvector</b>. Write the meaning search yourself: order the messages by the distance between their <code>embedding</code> and your phrase.",ing:"Table <code>lumen.chat_messages</code> · operator <code>&lt;=&gt;</code> · function <code>lumen.meaning_vector('...')</code> · <code>LIMIT 5</code>",rid:"s3b",q:"SELECT msg_id, sender_id, message\nFROM lumen.chat_messages\nORDER BY embedding <=> lumen.meaning_vector('your words here')\nLIMIT 5;"},
     {t:"Messages to people <b>outside</b> the company are interesting. List the direct messages.",ing:"Table <code>lumen.chat_messages</code> · column <code>channel</code> starts with <code>dm:</code> · try <code>LIKE</code>",rid:"s3c",q:"SELECT * FROM lumen.chat_messages WHERE channel LIKE 'dm:%' ORDER BY sent_at;"},
     {t:"Need someone's employee ID?",ing:"Table <code>lumen.employees</code>",rid:"s3d",q:"SELECT employee_id, name, role FROM lumen.employees;"},
     {t:"Submit the <b>employee ID</b> of the person who was paid:",cmd:"SELECT lumen.solve(3, 'E-....');",prod:true}],
     hints:["A job offer is not a crime. Who was talking about being PAID for something?","Look at messages sent to an external contact, and who sent them."]};
-  return{title:"Stage 4 · The Theory",riddle:"\"Test your theory, but keep the scene clean. Make a copy where mistakes can't be seen.\"",docs:["branches","manage"],steps:[
+  return{title:"Stage 4 · The Theory",riddle:"\"Test your theory, but keep the scene clean. Make a copy where mistakes can't be seen.\"",docs:["branches","manage"],irl:`Teams test risky changes on a branch first: schema changes, data fixes, or scripts they're not sure about. Branches are instant copy-on-write copies, so they're cheap to create, and production stays untouched. When the test is done, delete the branch (remember: that's permanent).`,steps:[
     {t:"Your suspect needs to be linked to the spare laptop. The badge data can prove it, but replaying it <b>rewrites the evidence</b>.<div class='warn'>⚠️ Never run the replay on production. Make a branch first.</div>"},
     {t:"In Lakebase: <b>Branches → Create branch</b> → name it <code>theory</code> → <b>Current data</b>. Switch the SQL Editor to it."},
     {t:"On the <b>theory</b> branch only, replay the night:",cmd:"SELECT * FROM lumen.replay_night();"},
@@ -470,7 +476,7 @@ function renderFolder(){
   let h=`<div class="mh"><b>${m.title}</b><a class="golb" href="${lbLink()}" target="_blank">Open Lakebase ↗</a></div><div class="riddle">📜 ${m.riddle}<small>A clue about the Lakebase power you'll need</small></div>`;
   h+=`<div style="text-align:right;margin:-4px 0 6px"><span class="revcount">🔒 Code reveals left for the whole case: <b>${revLeft()} of ${REVEAL_LIMIT}</b></span></div>`;
   h+=`<ol class="steps">${m.steps.map(s=>`<li>${s.t}${s.ing?`<span class="ingr">🧩 ${s.ing}</span>`:""}${s.rid?revealBox(s.rid,s.q):""}${s.cmd?codeBox(s.cmd):""}${s.prod?`<div class="prodnote">⚠️ Answers only count on the production branch.</div>`:""}</li>`).join("")}</ol>`;
-  h+=`<div class="hints">${["💡 Nudge","🧩 Bigger hint"].map((t,i)=>`<button class="hint" data-h="${i}">${t}</button>`).join("")}</div><div class="hintbox" id="hb"></div><div class="su-note" style="margin-top:8px">Still stuck? <a href="${COMMUNITY_URL}" target="_blank" style="color:#1D4ED8;font-weight:600">💬 Ask the Community ↗</a>. Fellows and other detectives can help (no spoilers, please!).</div>`+docLinks(m.docs);
+  h+=`<div class="hints">${["💡 Nudge","🧩 Bigger hint"].map((t,i)=>`<button class="hint" data-h="${i}">${t}</button>`).join("")}</div><div class="hintbox" id="hb"></div>${m.irl?`<div class="irl"><b>🌍 In real life</b>${m.irl}</div>`:""}<div class="su-note" style="margin-top:8px">Still stuck? <a href="${COMMUNITY_URL}" target="_blank" style="color:#1D4ED8;font-weight:600">💬 Ask the Community ↗</a>. Fellows and other detectives can help (no spoilers, please!).</div>`+docLinks(m.docs);
   p.innerHTML=h;wireCopy(p);wireReveal(p);
   p.querySelectorAll(".hint").forEach(b=>b.onclick=()=>{const hb=$("hb");hb.style.display="block";hb.textContent=m.hints[+b.dataset.h]});
 }
@@ -497,6 +503,7 @@ function render(){if(!S||S.phase!=="play")return;const key=JSON.stringify([S.sta
   renderProgress();tele();if(key!==renderedKey){renderedKey=key;renderBoard();renderFolder()}
   $("foot").textContent=`Vantorix AI · Launch night · Detective: ${S.username||""}`;maybeRiddle()}
 addEventListener("resize",drawYarn);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("brief").classList.contains("off"))closeBrief()});
 poll();setInterval(poll,4000);setInterval(()=>{if(S&&S.phase==="open_case")renderSetup()},1000);
 </script>
 </body>
