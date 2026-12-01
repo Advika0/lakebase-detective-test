@@ -144,6 +144,51 @@ button{font-family:inherit}
 .setupstep b{display:block;font-size:14.5px} .setupstep .d{font-size:13.5px;color:#4A4033}
 .setupstep input{border:1px solid #CDBF9F;border-radius:6px;padding:7px 9px;font-size:13px;width:100%;margin-top:6px}
 .err{font-family:"SF Mono",Menlo,monospace;font-size:11px;color:#8A2A2A;margin-top:6px;word-break:break-word}
+/* setup screen */
+#setup .dossier{width:min(820px,94vw);height:auto;max-height:92vh;display:flex;flex-direction:column}
+#setupPage{height:auto!important;max-height:calc(92vh - 44px);padding:26px 30px 22px}
+.su-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:6px}
+.su-head h2{margin:2px 0 0}
+.su-prog{flex:none;text-align:right;font-family:var(--type);font-size:12px;color:#7A6A4E}
+.su-bar{height:8px;background:#EFE6D2;border-radius:999px;overflow:hidden;margin:12px 0 18px}
+.su-bar i{display:block;height:100%;background:linear-gradient(90deg,#C9A227,#F2C14E);border-radius:999px;transition:width .6s ease}
+.su-intro{font-size:14.5px;color:#4A4033;line-height:1.6;margin:0 0 16px}
+.su-step{position:relative;display:flex;gap:16px;padding:0 0 4px}
+.su-rail{display:flex;flex-direction:column;align-items:center;flex:none;width:34px}
+.su-num{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;border:2px solid #D7C9AC;color:#A8987A;background:#FFFDF6;transition:.3s}
+.su-line{flex:1;width:2px;background:#E6DCC6;margin:4px 0;min-height:14px}
+.su-step.last .su-line{display:none}
+.su-body{flex:1;min-width:0;padding-bottom:16px}
+.su-title{font-size:15.5px;font-weight:700;color:#A8987A;padding-top:6px}
+.su-sum{font-size:13px;color:#2F8A4F;margin-top:2px}
+.su-step.done .su-num{background:#2F8A4F;border-color:#2F8A4F;color:#fff}
+.su-step.done .su-title{color:#2A2117}
+.su-step.now .su-num{background:#1D4ED8;border-color:#1D4ED8;color:#fff;box-shadow:0 0 0 6px rgba(29,78,216,.14);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(29,78,216,.06)}}
+.su-step.now .su-title{color:#111827}
+.su-card{margin-top:10px;background:#fff;border:1px solid #E6DCC6;border-radius:12px;padding:16px 18px;box-shadow:0 6px 18px rgba(60,40,10,.08);animation:fadein .4s ease}
+.su-card.still{animation:none}
+@keyframes fadein{from{opacity:0;transform:translateY(-6px)}to{opacity:1}}
+.su-card ol{margin:0;padding-left:20px;font-size:14px;line-height:1.7;color:#2A2A2A}
+.su-card ol li{margin:2px 0}
+.su-card p{font-family:-apple-system,sans-serif;font-size:14px;line-height:1.6;margin:0 0 8px;color:#2A2A2A}
+.su-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.su-btn{border:none;border-radius:9px;padding:9px 15px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.su-btn.pri{background:#1D4ED8;color:#fff;box-shadow:0 4px 10px rgba(29,78,216,.3)}
+.su-btn.ok{background:#2F8A4F;color:#fff;box-shadow:0 4px 10px rgba(47,138,79,.3)}
+.su-btn.sec{background:#F3EEE2;color:#4A3613}
+.su-btn:hover{filter:brightness(1.07)}
+.su-wait{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:#4B5563}
+.spin{width:16px;height:16px;border:2.5px solid #C7D2FE;border-top-color:#1D4ED8;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.su-note{font-size:12.5px;color:#7A6A4E;margin-top:8px}
+.su-warn{background:#FFF7E6;border-left:4px solid #E0A526;border-radius:6px;padding:9px 12px;font-size:13px;margin-top:10px;color:#5A3E05}
+.su-card details{margin-top:12px;font-size:13px} .su-card summary{cursor:pointer;color:#1D4ED8;font-weight:600}
+.su-card input{border:1px solid #D7C9AC;border-radius:8px;padding:9px 11px;font-size:13.5px;width:100%;margin-top:8px;font-family:inherit}
+.su-card input:focus{outline:2px solid #93C5FD;border-color:#1D4ED8}
+.ring{display:flex;align-items:center;gap:14px;margin:4px 0 6px}
+.ring svg{flex:none} .ring b{font-size:22px;font-family:var(--type);color:#1D4ED8}
+.su-foot{margin-top:6px;padding-top:14px;border-top:1px dashed #E1D7C2;font-size:12.5px;color:#7A6A4E;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .zoom{position:fixed;inset:0;background:rgba(5,3,2,.8);display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
 .zoom.on{display:flex} .zoom .z{transform:scale(1.9)} .zoom .z .it{cursor:default;transform:none!important;animation:none}
 .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%) translateY(-16px);opacity:0;background:var(--gold2);color:#1A1A1A;padding:8px 14px;border-radius:9px;font-weight:700;font-size:12.5px;transition:.3s;z-index:60}
@@ -169,7 +214,7 @@ button{font-family:inherit}
   </div>
 </div>
 
-<div class="overlay" id="setup"><div class="dossier"><div class="tabt">SETUP · DETECTIVE HQ</div><div class="dpage" id="setupPage" style="height:100%"><p style="font-family:var(--type);margin-top:40px;text-align:center">🔎 Connecting to your Lakebase...</p></div></div></div>
+<div class="overlay" id="setup"><div class="dossier"><div class="tabt">SETUP · DETECTIVE HQ</div><div class="dpage" id="setupPage"><p style="font-family:var(--type);margin-top:40px;text-align:center">🔎 Connecting to your Lakebase...</p></div></div></div>
 <div class="overlay off" id="brief"><div class="dossier"><div class="tabt">TOP SECRET · CASE 001</div><div class="dpage" id="dpage"></div>
   <div class="dnav"><button class="dbtn ghost" id="dBack" onclick="slide(-1)">← Back</button><div class="dots" id="dots"></div><button class="dbtn" id="dNext" onclick="slide(1)">Next →</button></div></div></div>
 <div class="zoom" id="zoom" onclick="this.classList.remove('on')"><div class="z" id="zoomIn"></div></div>
@@ -227,26 +272,71 @@ async function poll(){
         lastStage=S.stage;render()}
   lastPhase=S.phase;
 }
-let setupPhase=null;
+let setupPhase=null, lastSetupCur=null;
+const LOADED_KEY="lbf_case_loaded";
+const isLoaded=()=>localStorage.getItem(LOADED_KEY)==="1";
+function markLoaded(v){if(v)localStorage.setItem(LOADED_KEY,"1");else localStorage.removeItem(LOADED_KEY);setupPhase=null;renderSetup()}
+function checkAgain(){toast("🔎 Checking your Lakebase...");poll()}
 function renderSetup(){
   const ae=document.activeElement;if(ae&&ae.tagName==="INPUT"&&$("setupPage").contains(ae)&&setupPhase===S.phase)return;
-  setupPhase=S.phase;
-  const curMap={find_db:0,grant:1,load_case:1,start_case:3,open_case:4};const cur=curMap[S.phase];
-  const st=(i)=>(cur===1&&(i===1||i===2))?"now":i<cur?"ok":i===cur?"now":"later";
-  const dot=(i,n)=>st(i)==="ok"?"✓":n;
-  let wait="";if(S.phase==="open_case"&&S.generated_at){const left=Math.max(0,60-Math.floor((Date.now()-new Date(S.generated_at))/1000));wait=left>0?`<b style="color:#1D4ED8">⏳ ${left}s</b> until the night is ready...`:`<b style="color:#2F8A4F">Ready!</b> Run this now:`}
-  const uname=localStorage.getItem("lbf_user")||"";
-  $("setupPage").innerHTML=`<div class="kick">GET READY · ABOUT 5 MINUTES</div><h2>Set up your case</h2>
-  <p style="font-size:14.5px">Detective HQ shows your evidence board. The investigation itself happens in <b>Lakebase</b>. Follow these steps once. Everything you copy here goes into the <b>Lakebase SQL Editor</b>: clear the editor first, paste, then click <b>Run</b>. <a href="${lbLink()}" target="_blank" class="golb" style="margin-left:6px">🐘 Open your workspace ↗</a></p>${NOAI}
-  <div class="setupstep ok"><div class="dot">✓</div><div><b>Detective HQ is running</b><div class="d">You launched the app. Nice!</div></div></div>
-  <div class="setupstep ${st(0)}"><div class="dot">${dot(0,1)}</div><div style="flex:1"><b>Connect to your Lakebase</b><div class="d">${cur>0?"Connected to "+esc(S.db_host||"")+" ("+esc(S.found_via||"")+")":`In Lakebase, open your project → <b>Connect</b> → <b>Parameters only</b> → copy <b>PGHOST</b>. Then your branch's <b>Computes</b> tab → <b>Get ID</b> → <b>Copy resource name</b>.
-     <input id="fHost" placeholder="Host, e.g. ep-xxxx.database....databricks.com"><input id="fEp" placeholder="Endpoint, e.g. projects/.../branches/.../endpoints/..."><div style="margin-top:8px"><button class="golb" onclick="saveConn()">Connect</button></div>`}</div>${cur===0&&S.error?`<div class="err">${esc(S.error)}</div>`:""}</div></div>
-  <div class="setupstep ${st(1)}"><div class="dot">${dot(1,2)}</div><div style="flex:1"><b>Load the case into Lakebase</b><div class="d">${cur>1?"Done.":"Copy the whole setup file, paste it into the Lakebase SQL Editor (branch <b>production</b>, database <b>databricks_postgres</b>) and click <b>Run</b>. Skip this if you already did it."}</div>${cur===1?`<div style="margin-top:8px;display:flex;gap:8px"><button class="golb" onclick="copySetup()">📋 Copy setup file</button><a class="golb" style="background:#4B5563" href="/setup.sql" target="_blank">View file</a></div>`:""}</div></div>
-  <div class="setupstep ${st(2)}"><div class="dot">${dot(2,3)}</div><div style="flex:1"><b>Give Detective HQ permission to read your case</b><div class="d">${cur>1?"Done.":"Then run this in the SQL Editor too. (If you ever run the setup file again, run this again as well.)"}</div>${cur===1?codeBox(S.grant_sql):""}${cur===1&&S.error?`<details style="margin-top:6px"><summary style="font-size:11.5px;color:#7A6A4E;cursor:pointer">Technical details</summary><div class="err">${esc(S.error)}</div></details>`:""}</div></div>
-  <div class="setupstep ${st(3)}"><div class="dot">${dot(3,4)}</div><div style="flex:1"><b>Create your unique case</b><div class="d">${cur>3?"Done.":"Your Community username decides your culprit and clues."}</div>${cur===3?`<input id="fUser" placeholder="Your Community username" value="${esc(uname)}"><div id="scq">${codeBox(`SELECT lumen.start_case('${uname.replace(/'/g,"")||"your_username"}');`)}</div>`:""}</div></div>
-  <div class="setupstep ${st(4)}"><div class="dot">${dot(4,5)}</div><div style="flex:1"><b>Open the case</b><div class="d">${cur===4?wait:"Wait one minute after step 4, then open it."}</div>${cur===4?codeBox("SELECT lumen.open_case();"):""}</div></div>
-  <p style="font-size:12.5px;color:#7A6A4E;margin-top:12px">This screen updates by itself every few seconds.</p>`;
-  wireCopy($("setupPage"));
+  if(["start_case","open_case"].includes(S.phase))localStorage.removeItem(LOADED_KEY);
+  // which step is active: 0 connect · 1 load case · 2 permission · 3 create · 4 open
+  let cur={find_db:0,grant:1,load_case:1,start_case:3,open_case:4}[S.phase];
+  if(cur===1&&isLoaded())cur=2;
+  setupPhase=S.phase+"|"+cur;
+  const state=i=>i<cur?"done":i===cur?"now":"later";
+  const uname=(localStorage.getItem("lbf_user")||"").replace(/'/g,"");
+  const lb=lbLink();
+  let left=60;if(S.phase==="open_case"&&S.generated_at)left=Math.max(0,60-Math.floor((Date.now()-new Date(S.generated_at))/1000));
+  const C=2*Math.PI*22, ring=`<svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="#E5E7EB" stroke-width="5"/><circle cx="27" cy="27" r="22" fill="none" stroke="${left?"#1D4ED8":"#2F8A4F"}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*left/60}" transform="rotate(-90 27 27)"/></svg>`;
+
+  const steps=[
+   {t:"Connect to your Lakebase",sum:`Connected automatically${S.db_host?" to "+esc(S.db_host):""}`,card:`
+     <p><b>Detective HQ couldn't find a Lakebase project in this workspace yet.</b> It looks for one automatically.</p>
+     <ol><li>Open the <b>app switcher</b> (grid icon, top right) → <b>Lakebase Postgres</b>.</li>
+     <li>Click <b>New project</b>, give it a name (e.g. <code>lakebase-files</code>) and click <b>Create</b>.</li>
+     <li>Wait about a minute until it's ready, then come back here.</li></ol>
+     <div class="su-actions"><a class="su-btn sec" href="${lb}" target="_blank">🐘 Open your workspace ↗</a><button class="su-btn pri" onclick="checkAgain()">🔄 Check again</button></div>
+     <details><summary>Already have a project? Connect it manually</summary>
+       <p class="su-note" style="margin-top:8px">In your Lakebase project: <b>Connect → Parameters only</b> → copy <b>PGHOST</b>. Then your branch's <b>Computes</b> tab → <b>Get ID</b> → <b>Copy resource name</b>.</p>
+       <input id="fHost" placeholder="Host, e.g. ep-xxxx.database....databricks.com"><input id="fEp" placeholder="Compute resource name, e.g. projects/.../branches/.../endpoints/...">
+       <div class="su-actions"><button class="su-btn pri" onclick="saveConn()">Connect</button></div>
+       ${S.error?`<div class="err">${esc(S.error)}</div>`:""}</details>`},
+   {t:"Load the case into Lakebase",sum:"Case files loaded",card:`
+     <ol><li>Click <b>Copy setup file</b> below.</li>
+     <li>Open the <b>Lakebase SQL Editor</b>: branch <b>production</b>, database <b>databricks_postgres</b>.</li>
+     <li>Clear the editor, paste the file, and click <b>Run</b>.</li>
+     <li>Check the last result says <b>"Vantorix AI is ready"</b>. (A "does not exist, skipping" notice is normal.)</li></ol>
+     <div class="su-actions"><button class="su-btn pri" onclick="copySetup()">📋 Copy setup file</button><a class="su-btn sec" href="${lb}" target="_blank">🐘 Open Lakebase ↗</a><a class="su-btn sec" href="/setup.sql" target="_blank">View file</a></div>
+     <div class="su-actions" style="border-top:1px dashed #E6DCC6;padding-top:12px"><button class="su-btn ok" onclick="markLoaded(true)">✅ Done, I ran it</button><span class="su-note" style="margin:0">Already ran it earlier? Click Done to continue.</span></div>`},
+   {t:"Give Detective HQ permission",sum:"Permission granted",card:`
+     <p>Detective HQ needs to <b>read</b> your case progress (it can never change your data). Run this once in the <b>Lakebase SQL Editor</b> (production):</p>
+     ${codeBox(S.grant_sql)}
+     <div class="su-wait"><div class="spin"></div>Waiting for permission... this page moves on by itself.</div>
+     ${S.phase==="load_case"?`<div class="su-warn">Detective HQ can connect, but it can't find the case files. Did the setup file finish running? <a href="#" onclick="markLoaded(false);return false">← Back to step 2</a></div>`:`<div class="su-note">Ran the setup file again later? Run this permission SQL again too. <a href="#" onclick="markLoaded(false);return false">← Back to step 2</a></div>`}
+     ${S.error?`<details><summary>Technical details</summary><div class="err">${esc(S.error)}</div></details>`:""}`},
+   {t:"Create your unique case",sum:`Case created for ${esc(S.username||"you")}`,card:`
+     <p>Your <b>Community username</b> decides your culprit, devices and clues. Type it here:</p>
+     <input id="fUser" placeholder="Your Community username" value="${esc(uname)}">
+     <p style="margin-top:12px">Then run this in the <b>Lakebase SQL Editor</b> (production):</p>
+     <div id="scq">${codeBox(`SELECT lumen.start_case('${uname||"your_username"}');`)}</div>
+     <div class="su-wait"><div class="spin"></div>Waiting for your case... this page moves on by itself.</div>`},
+   {t:"Open the case",sum:"",card:`
+     <div class="ring">${ring}<div>${left?`<b>${left}s</b><div class="su-note" style="margin:0">The night is still unfolding. Get your coffee ☕</div>`:`<b style="color:#2F8A4F">Ready!</b><div class="su-note" style="margin:0">Run this in the Lakebase SQL Editor:</div>`}</div></div>
+     ${left?"":codeBox("SELECT lumen.open_case();")}
+     ${left?"":`<div class="su-wait"><div class="spin"></div>Opening your case file as soon as you run it...</div>`}`}
+  ];
+  const done=Math.min(cur,5);
+  $("setupPage").innerHTML=`
+   <div class="su-head"><div><div class="kick">CASE 001 · THE LAUNCH NIGHT LEAK</div><h2>Open your case file</h2></div>
+     <div class="su-prog">STEP ${cur+1} OF 5<br>about 5 minutes</div></div>
+   <div class="su-bar"><i style="width:${(done/5)*100}%"></i></div>
+   <p class="su-intro">Detective HQ shows your evidence board. The investigation happens in <b>Lakebase</b>, in another tab. Set up your case once, then the game begins.</p>
+   ${steps.map((st,i)=>`<div class="su-step ${state(i)}${i===4?" last":""}"><div class="su-rail"><div class="su-num">${state(i)==="done"?"✓":i+1}</div><div class="su-line"></div></div>
+     <div class="su-body"><div class="su-title">${st.t}</div>${state(i)==="done"&&st.sum?`<div class="su-sum">✓ ${st.sum}</div>`:""}${state(i)==="now"?`<div class="su-card${cur===lastSetupCur?" still":""}">${st.card}</div>`:""}</div></div>`).join("")}
+   ${NOAI}
+   <div class="su-foot"><span>🔄 This page updates by itself every few seconds.</span><span>Stuck? Ask in the challenge thread on the Community.</span></div>`;
+  wireCopy($("setupPage"));lastSetupCur=cur;
   const fu=$("fUser");if(fu)fu.oninput=()=>{const v=fu.value.replace(/'/g,"");localStorage.setItem("lbf_user",v);$("scq").innerHTML=codeBox(`SELECT lumen.start_case('${v||"your_username"}');`);wireCopy($("scq"))};
 }
 async function saveConn(){await fetch("/api/setup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({host:$("fHost").value,endpoint:$("fEp").value})});poll()}
@@ -267,7 +357,7 @@ function evidHTML(){return `<div class="kick">WHERE THE EVIDENCE LIVES</div><h2>
 function howHTML(){return `<div class="kick">HOW TO PLAY</div><h2>Two tabs, one case</h2>
  <div class="hw"><div class="hwbox a"><b>🕵️ Detective HQ (this tab)</b>The story, your mission, riddles and hints. The evidence board fills up as you solve each stage.</div><div class="arr">⇄</div><div class="hwbox b"><b>🐘 Lakebase (another tab)</b>Where the real detective work happens: run queries in the SQL Editor, and rewind time with Branches.</div></div>
  <ol class="steps"><li>Read your mission in the <b>case folder</b> on the right.</li><li>Write your own SQL in the Lakebase <b>SQL Editor</b>. The 🧩 ingredients tell you which table and column to use. Clear the editor before each new query.</li><li>Really stuck? You can reveal the code for up to <b>3 queries</b> in the whole case. Use them wisely!</li><li>When you know an answer, submit it <b>in Lakebase, on the production branch</b>, with <code>lumen.solve(...)</code>.</li><li>Come back here: new evidence appears on the board.</li><li>Stuck? Use the hint buttons: a nudge first, then a bigger hint. The game never just gives you the answer.</li></ol>
- <p style="font-size:14px;margin-top:10px">Each stage comes with a <b>riddle</b> posted on the Databricks Community. It tells you which Lakebase power you'll need next.</p>`}
+ <p style="font-size:14px;margin-top:10px">Each stage opens with a <b>riddle</b>. It hints at the Lakebase power you'll need next.</p>`}
 const SLIDES=[storyHTML,castHTML,evidHTML,howHTML];
 function showSlide(){const d=$("dpage");d.innerHTML=SLIDES[si]();d.scrollTop=0;wireCopy(d);$("dots").innerHTML=SLIDES.map((_,i)=>`<i class="${i===si?"on":""}"></i>`).join("");
   $("dBack").style.visibility=si?"visible":"hidden";$("dNext").textContent=si===SLIDES.length-1?"🔎 Start investigating":"Next →"}
@@ -365,14 +455,8 @@ function renderFolder(){
   const m=mission();
   if(m.closed){p.innerHTML=`<div class="closedbox"><div style="font-size:44px">🏅</div><div style="font-family:var(--type);font-size:20px;font-weight:700">Case closed, detective ${esc(S.username||"")}</div><p>You traced the leak to <b>${esc(R.culprit_name||"")}</b> using Lakebase <b>point-in-time branching</b>, <b>meaning search</b> and a <b>what-if branch</b>.</p><div class="proof">${esc(R.proof||"")}</div><p style="font-size:13px;color:#3A2E1C;text-align:left;background:#F3E8CC;border-radius:6px;padding:10px 12px"><b>✍️ Your last mission:</b> submit this proof code on the challenge form, then share on the Databricks Community <b>what YOU learned about Lakebase</b>, in your own words. What surprised you? Where did you get stuck? Nobody is judging your writing. Real experiences help other learners far more than polished AI text.</p>
  <p style="font-size:12.5px;color:#3A2E1C;text-align:left">🎓 <b>Know Databricks well?</b> Join the <b>Lakebase Mentors</b> track: build a hands-on Lakebase resource for new learners, based on a real challenge.</p>${S.contaminated?'<div class="warn">Your code ends in -C because the replay ran on production. Next time, use a branch!</div>':""}<p style="font-size:12px;color:#6B5A3E">Wrong answers: ${S.wrong} · Code reveals used: ${revealed().length} of ${REVEAL_LIMIT}</p>
- <details style="text-align:left;margin-top:10px;border-top:1px dashed #E1D7C2;padding-top:10px"><summary style="cursor:pointer;font-weight:700;color:#1D4ED8">🔄 Start a new case</summary>
- <ol class="steps" style="margin-top:8px">
-  <li>Copy the setup file: <div style="margin-top:6px"><button class="golb" onclick="copySetup()">📋 Copy setup file</button></div></li>
-  <li>Clear the Lakebase SQL Editor (branch <b>production</b>), paste it there and click <b>Run</b>. ⚠️ This erases your current case.</li>
-  <li>Come back here: the setup checklist appears. Run the permission SQL again, then create and open your new case.</li>
-  <li>Optional: in Lakebase → <b>Branches</b>, delete your old <code>before-the-cleanup</code> and <code>theory</code> branches so you can reuse the names.</li>
- </ol></details></div>`;return}
-  let h=`<div class="mh"><b>${m.title}</b><a class="golb" href="${lbLink()}" target="_blank">Open Lakebase ↗</a></div><div class="riddle">📜 ${m.riddle}<small>Riddle posted on the Community</small></div>`;
+</div>`;return}
+  let h=`<div class="mh"><b>${m.title}</b><a class="golb" href="${lbLink()}" target="_blank">Open Lakebase ↗</a></div><div class="riddle">📜 ${m.riddle}<small>A clue about the Lakebase power you'll need</small></div>`;
   h+=`<div style="text-align:right;margin:-4px 0 6px"><span class="revcount">🔒 Code reveals left for the whole case: <b>${revLeft()} of ${REVEAL_LIMIT}</b></span></div>`;
   h+=`<ol class="steps">${m.steps.map(s=>`<li>${s.t}${s.ing?`<span class="ingr">🧩 ${s.ing}</span>`:""}${s.rid?revealBox(s.rid,s.q):""}${s.cmd?codeBox(s.cmd):""}${s.prod?`<div class="prodnote">⚠️ Answers only count on the production branch.</div>`:""}</li>`).join("")}</ol>`;
   h+=`<div class="hints">${["💡 Nudge","🧩 Bigger hint"].map((t,i)=>`<button class="hint" data-h="${i}">${t}</button>`).join("")}</div><div class="hintbox" id="hb"></div>`+docLinks(m.docs);
