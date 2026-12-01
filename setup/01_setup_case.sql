@@ -12,6 +12,7 @@
 --  All companies, people and data in this case are fictional.
 -- =====================================================================
 
+SET client_min_messages = warning;   -- hide harmless 'does not exist, skipping' notices
 DROP SCHEMA IF EXISTS lumen CASCADE;
 DROP SCHEMA IF EXISTS lumen_engine CASCADE;
 CREATE SCHEMA lumen;          -- the evidence: explore this
@@ -130,7 +131,7 @@ DECLARE
 BEGIN
   SELECT * INTO st FROM lumen_engine.state;
   IF st.generated_at IS NOT NULL THEN
-    RETURN 'Your case already exists for ' || st.username || '. Next: SELECT lumen.open_case();  (To start over, run the setup file again.)';
+    RETURN 'Your case already exists for ' || st.username || '.' || chr(10) || '⬅️ Go back to Detective HQ.';
   END IF;
   IF p_username IS NULL OR length(trim(p_username)) < 2 THEN
     RETURN 'Please use your Community username, for example: SELECT lumen.start_case(''data_detective'');';
@@ -248,8 +249,8 @@ BEGIN
   INSERT INTO lumen_engine.case_info VALUES (1, culprit, 'E-1006', 'E-1004', spare, 'A-06', gap, bk, bp, motive, pgv);
   UPDATE lumen_engine.state SET username = trim(p_username), generated_at = now();
 
-  RETURN '🗂️ Case file generated for detective ' || trim(p_username) || '.' || chr(10)
-      || '⏳ Wait about 1 minute, then run:  SELECT lumen.open_case();';
+  RETURN '🗂️ Case file created for detective ' || trim(p_username) || '.' || chr(10)
+      || '⬅️ Go back to Detective HQ. It will tell you when to open the case.';
 END $fn$;
 
 -- ---------------------------------------------------------------------
@@ -260,13 +261,13 @@ DECLARE st lumen_engine.state; ci lumen_engine.case_info;
 BEGIN
   SELECT * INTO st FROM lumen_engine.state; SELECT * INTO ci FROM lumen_engine.case_info;
   IF st.generated_at IS NULL THEN RETURN 'First create your case: SELECT lumen.start_case(''your_username'');'; END IF;
-  IF st.started_at IS NOT NULL THEN RETURN 'Your case is already open. Run: SELECT lumen.briefing();'; END IF;
+  IF st.started_at IS NOT NULL THEN RETURN 'Your case is already open. ⬅️ Go back to Detective HQ.'; END IF;
   IF now() - st.generated_at < interval '60 seconds' THEN
-    RETURN '⏳ The night is still unfolding... wait ' || ceil(60 - extract(epoch FROM now() - st.generated_at))::int || ' more seconds, then run SELECT lumen.open_case(); again.';
+    RETURN '⏳ Too early: the night is still unfolding (' || ceil(60 - extract(epoch FROM now() - st.generated_at))::int || ' more seconds).' || chr(10) || '⬅️ Go back to Detective HQ and wait for the countdown.';
   END IF;
   DELETE FROM lumen.access_log WHERE log_id = ANY (ci.gap_log_ids);
   UPDATE lumen_engine.state SET started_at = now(), stage = 1;
-  RETURN '🚨 CASE OPEN · The Launch Night Leak' || chr(10) || 'Go to Detective HQ for your briefing, or run: SELECT lumen.briefing();';
+  RETURN '🚨 CASE OPEN · The Launch Night Leak' || chr(10) || '⬅️ Go back to Detective HQ for your briefing.';
 END $fn$;
 
 -- ---------------------------------------------------------------------
@@ -282,7 +283,7 @@ BEGIN
    WHEN 1 THEN '🔍 STAGE 1 · THE LEAK' || chr(10) || 'A secret file was posted online at 03:12. Which of Vantorix''s data assets was it?' || chr(10) || 'Start with lumen.security_alerts. Answer with: SELECT lumen.solve(1, ''asset name'');'
    WHEN 2 THEN '⏪ STAGE 2 · THE GAP' || chr(10) || 'Rows were deleted from lumen.access_log at ' || to_char(st.started_at AT TIME ZONE 'UTC','YYYY-MM-DD HH24:MI:SS') || ' UTC.' || chr(10)
               || 'Create a Lakebase branch from just BEFORE that moment, and find which device was used.' || chr(10) || 'Answer with: SELECT lumen.solve(2, ''DEV-LT-..'');'
-   WHEN 3 THEN '🧠 STAGE 3 · THE WHISPERS' || chr(10) || '400 chat messages. Search them by meaning: SELECT * FROM lumen.search_messages(''money for data'');' || chr(10) || 'Answer with the employee ID of whoever was paid: SELECT lumen.solve(3, ''E-....'');'
+   WHEN 3 THEN '🧠 STAGE 3 · THE WHISPERS' || chr(10) || '400 chat messages. Search them by meaning: SELECT * FROM lumen.search_messages(''your words here'');' || chr(10) || 'Answer with the employee ID of whoever was paid: SELECT lumen.solve(3, ''E-....'');'
    ELSE '🌿 STAGE 4 · THE THEORY' || chr(10) || 'On a NEW BRANCH (never on production!), run: SELECT * FROM lumen.replay_night();' || chr(10) || 'Then accuse on production: SELECT lumen.accuse(''E-....'', ''BU-....'');'
   END;
 END $fn$;
@@ -292,9 +293,9 @@ DECLARE st lumen_engine.state;
 BEGIN
   UPDATE lumen_engine.state SET hints_used = hints_used + 1 RETURNING * INTO st;
   RETURN CASE st.stage
-   WHEN 1 THEN '💡 The alert gives a fingerprint. Find the data asset with the same fingerprint: SELECT * FROM lumen.data_assets WHERE fingerprint = ''9f3a7c21'';'
+   WHEN 1 THEN '💡 The 03:12 alert gives a size AND a fingerprint. Two data assets have a similar size, but only one has the same fingerprint.'
    WHEN 2 THEN '💡 Lakebase → Branches → Create branch → "Past point in time". Pick a moment between start_case and open_case. Then query lumen.access_log on that branch.'
-   WHEN 3 THEN '💡 Try: SELECT * FROM lumen.search_messages(''paid for the data''); Look at who wrote the closest matches, and to whom.'
+   WHEN 3 THEN '💡 Search by meaning with your own words. Who talks about being paid for something, and to whom?'
    WHEN 4 THEN '💡 replay_night() rewrites evidence, so use a branch. Look for who unlocked the spare laptop just before the download.'
    ELSE 'Open your case first.' END;
 END $fn$;
@@ -348,16 +349,16 @@ BEGIN
   IF p_stage <> st.stage THEN RETURN 'You are on Stage ' || st.stage || '. Use: SELECT lumen.solve(' || st.stage || ', ''answer'');'; END IF;
   IF p_stage = 1 THEN
     IF a IN ('CROWN_JEWELS_V7','A-06') THEN UPDATE lumen_engine.state SET s1_at = now(), stage = 2;
-      RETURN '✅ STAGE 1 SOLVED · The leaked file is crown_jewels_v7, ECHO-7''s secret training dataset.' || chr(10) || 'The access log says it was downloaded by... the intern, nia.park? Check Detective HQ.'; END IF;
+      RETURN '✅ STAGE 1 SOLVED · The leaked file is crown_jewels_v7, ECHO-7''s secret training dataset.' || chr(10) || 'The access log says it was downloaded by... the intern, nia.park?' || chr(10) || '⬅️ Go back to Detective HQ: new evidence is on your board.'; END IF;
     IF a IN ('ECHO7_WEIGHTS_V7','A-05') THEN UPDATE lumen_engine.state SET wrong_answers = wrong_answers + 1; RETURN '❌ Close! Similar size, but check the FINGERPRINT in the alert.'; END IF;
   ELSIF p_stage = 2 THEN
     IF a = ci.spare_device THEN UPDATE lumen_engine.state SET s2_at = now(), stage = 3;
-      RETURN '✅ STAGE 2 SOLVED · The deleted records show the download came from ' || ci.spare_device || ', a spare laptop in the server room.' || chr(10) || 'Nia''s own laptop is DEV-LT-06. Somebody else used her account.'; END IF;
+      RETURN '✅ STAGE 2 SOLVED · The deleted records show the download came from ' || ci.spare_device || ', a spare laptop in the server room.' || chr(10) || 'Nia''s own laptop is DEV-LT-06. Somebody else used her account.' || chr(10) || '⬅️ Go back to Detective HQ: new evidence is on your board.'; END IF;
     IF a LIKE 'DEV-LT-%' THEN UPDATE lumen_engine.state SET wrong_answers = wrong_answers + 1; RETURN '❌ That laptop was not in the deleted records. Are you looking at the restored branch?'; END IF;
   ELSIF p_stage = 3 THEN
     IF a = ci.culprit_id OR lower(trim(p_answer)) = (SELECT lower(name) FROM lumen.employees WHERE employee_id = ci.culprit_id) THEN
       UPDATE lumen_engine.state SET s3_at = now(), stage = 4;
-      RETURN '✅ STAGE 3 SOLVED · Someone was promised money for "early access". Now prove they used that laptop.'; END IF;
+      RETURN '✅ STAGE 3 SOLVED · Someone was promised money for "early access". Now prove they used that laptop.' || chr(10) || '⬅️ Go back to Detective HQ: new evidence is on your board.'; END IF;
     IF a = ci.herring_id OR a = 'AISHA BELLO' THEN UPDATE lumen_engine.state SET wrong_answers = wrong_answers + 1; RETURN '🤔 A job offer is not a crime. Who was talking about being PAID for something?'; END IF;
   ELSE RETURN 'Stage 4 is solved with lumen.accuse(...).';
   END IF;
@@ -398,7 +399,8 @@ BEGIN
   IF ev <> ci.badge_key THEN UPDATE lumen_engine.state SET wrong_answers = wrong_answers + 1; RETURN '🤔 Right person, but that badge event does not prove it. Use the unlock of ' || ci.spare_device || ' just before 02:52.'; END IF;
   UPDATE lumen_engine.state SET closed_at = now(), stage = 5;
   RETURN '⚖️ CASE CLOSED · ' || (SELECT name FROM lumen.employees WHERE employee_id = ci.culprit_id) || ' unlocked the spare laptop at 02:51, used the intern''s reset account to download' || chr(10)
-      || 'the Crown Jewels, sold early access, and wiped the logs. But Lakebase remembered.' || chr(10) || '🏅 Your proof code: ' || lumen.proof();
+      || 'the Crown Jewels, sold early access, and wiped the logs. But Lakebase remembered.' || chr(10) || '🏅 Your proof code: ' || lumen.proof() || chr(10) || '⬅️ Go back to Detective HQ to see your case closed.';
 END $fn$;
 
-SELECT '✅ Vantorix AI is ready. Next run:  SELECT lumen.start_case(''your_community_username'');' AS next_step;
+RESET client_min_messages;
+SELECT '✅ Vantorix AI is ready. ⬅️ Go back to Detective HQ for your next step.' AS next_step;
